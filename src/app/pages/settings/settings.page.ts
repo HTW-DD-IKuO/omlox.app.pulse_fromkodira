@@ -166,12 +166,15 @@ export class SettingsPage {
   }
 
   private async showSuccessToast(message: string): Promise<void> {
+    // Check if tab bar exists (only on main tab pages)
+    const tabBarExists = document.getElementById('main-tab-bar');
+    
     const toast = await this.toastController.create({
       message,
       duration: 3000,
       color: 'success',
       position: 'bottom',
-      positionAnchor: 'main-tab-bar'
+      ...(tabBarExists && { positionAnchor: 'main-tab-bar' })
     });
     await toast.present();
   }

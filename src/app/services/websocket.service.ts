@@ -141,6 +141,9 @@ export class WebSocketService {
 
     this.ws.onmessage = (event) => {
       try {
+        // Log the raw received data exactly as received
+        console.log('WebSocket received:', event.data);
+        
         const message = JSON.parse(event.data) as WebSocketMessage;
         this.handleMessage(message);
       } catch (error) {

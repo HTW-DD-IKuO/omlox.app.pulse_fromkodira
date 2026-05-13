@@ -23,43 +23,6 @@
     </ion-card>
   }
 
-  <!-- Active Subscriptions -->
-  @if (hasSubscriptions()) {
-    <ion-card>
-      <ion-card-header>
-        <ion-card-title>Active Subscriptions</ion-card-title>
-      </ion-card-header>
-      <ion-card-content>
-        <ion-list>
-          @for (subscription of subscriptions(); track subscription.id) {
-            <ion-item>
-              <ion-label>
-                <h3>{{ subscription.topic }}</h3>
-                <p>ID: {{ subscription.id }}</p>
-              </ion-label>
-              
-              <ion-chip 
-                [style.background-color]="subscription.color" 
-                color="light"
-                slot="start">
-                {{ subscription.id }}
-              </ion-chip>
-              
-              <ion-button 
-                fill="clear" 
-                color="danger"
-                slot="end"
-                (click)="confirmUnsubscribe(subscription)"
-                [disabled]="!isConnected()">
-                <ion-icon name="close"></ion-icon>
-              </ion-button>
-            </ion-item>
-          }
-        </ion-list>
-      </ion-card-content>
-    </ion-card>
-  }
-
   <!-- Predefined Topics -->
   <ion-card>
     <ion-card-header>
@@ -67,27 +30,21 @@
     </ion-card-header>
     <ion-card-content>
       @for (topic of predefinedTopics; track topic.name) {
-        <ion-item>
+        <ion-item 
+          class="subscription-item"
+          [style.border-left]="getTopicSubscription(topic.name) ? '4px solid ' + getTopicSubscription(topic.name)!.color : 'none'"
+          [style.padding-left]="getTopicSubscription(topic.name) ? '8px' : '0px'">
           <ion-label>
             <h3>{{ topic.name }}</h3>
             <p>{{ topic.description }}</p>
           </ion-label>
           
-          @if (isPredefinedTopicSubscribed(topic.name)) {
-            <ion-chip color="success" slot="end">
-              <ion-icon name="checkmark"></ion-icon>
-              Subscribed
-            </ion-chip>
-          } @else {
-            <ion-button 
-              fill="outline" 
-              color="primary"
-              slot="end"
-              (click)="subscribeToPredefined(topic)"
-              [disabled]="!isConnected()">
-              Subscribe
-            </ion-button>
-          }
+          <ion-toggle
+            slot="end"
+            [checked]="isPredefinedTopicSubscribed(topic.name)"
+            [disabled]="!isConnected()"
+            (ionChange)="toggleTopicSubscription(topic, $event)">
+          </ion-toggle>
         </ion-item>
       }
     </ion-card-content>

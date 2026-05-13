@@ -1,6 +1,6 @@
 import { Component, signal, computed } from '@angular/core';
 import { FormBuilder, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms';
-import { IonHeader, IonToolbar, IonTitle, IonButtons, IonBackButton, IonContent, IonList, IonItem, IonLabel, IonButton, IonIcon, IonCard, IonCardHeader, IonCardTitle, IonCardContent, IonInput, IonTextarea, IonChip, IonText } from '@ionic/angular/standalone';
+import { IonHeader, IonToolbar, IonTitle, IonButtons, IonBackButton, IonContent, IonItem, IonLabel, IonButton, IonIcon, IonCard, IonCardHeader, IonCardTitle, IonCardContent, IonInput, IonTextarea, IonText, IonToggle } from '@ionic/angular/standalone';
 import { AlertController, ToastController } from '@ionic/angular';
 import { WebSocketService, HeaderService } from '../../services';
 import { Subscription } from '../../models';
@@ -19,9 +19,9 @@ interface PredefinedTopic {
   styleUrls: ['./manage-subscriptions.page.scss'],
   standalone: true,
   imports: [
-    IonHeader, IonToolbar, IonTitle, IonButtons, IonBackButton, IonContent, IonList, IonItem, IonLabel, IonButton, IonIcon, IonCard, 
+    IonHeader, IonToolbar, IonTitle, IonButtons, IonBackButton, IonContent, IonItem, IonLabel, IonButton, IonIcon, IonCard, 
     IonCardHeader, IonCardTitle, IonCardContent, IonInput, IonTextarea, 
-    IonChip, IonText, ReactiveFormsModule
+    IonText, IonToggle, ReactiveFormsModule
   ]
 })
 export class ManageSubscriptionsPage {
@@ -91,6 +91,34 @@ export class ManageSubscriptionsPage {
 
     this.websocketService.subscribe(topic.name, topic.params);
     this.showSuccessToast(`Subscribed to ${topic.name}`);
+  }
+
+  getTopicSubscription(topicName: string): Subscription | null {
+    return this.subscriptions().find(sub => sub.topic === topicName) || null;
+  }
+
+  toggleTopicSubscription(topic: PredefinedTopic, event: any): void {
+    const isChecked = event.detail.checked;
+    
+    if (isChecked) {
+      // Subscribe
+      if (!this.isConnected()) {
+        event.target.checked = false; // Reset toggle
+        this.showNotConnectedAlert();
+        return;
+      }
+      console.log(`Subscribing to topic: ${topic.name}`, topic.params);
+      this.websocketService.subscribe(topic.name, topic.params);
+      this.showSuccessToast(`Subscribed to ${topic.name}`);
+    } else {
+      // Unsubscribe directly
+      const subscription = this.getTopicSubscription(topic.name);
+      if (subscription) {
+        console.log(`Unsubscribing from topic: ${subscription.topic} (ID: ${subscription.id})`);
+        this.websocketService.unsubscribe(subscription.id);
+        this.showSuccessToast(`Unsubscribed from ${subscription.topic}`);
+      }
+    }
   }
 
   toggleCustomForm(): void {
@@ -195,12 +223,15 @@ export class ManageSubscriptionsPage {
   }
 
   private async showSuccessToast(message: string): Promise<void> {
+    // Check if tab bar exists (only on main tab pages)
+    const tabBarExists = document.getElementById('main-tab-bar');
+    
     const toast = await this.toastController.create({
       message,
       duration: 2000,
       color: 'success',
       position: 'bottom',
-      positionAnchor: 'main-tab-bar'
+      ...(tabBarExists && { positionAnchor: 'main-tab-bar' })
     });
     await toast.present();
   }

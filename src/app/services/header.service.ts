@@ -101,11 +101,14 @@ export class HeaderService {
       message = 'WebSocket URL not configured';
     }
 
+    // Check if tab bar exists (only on main tab pages)
+    const tabBarExists = document.getElementById('main-tab-bar');
+    
     const toast = await this.toastController.create({
       message,
       duration: 5000,
       position: 'bottom',
-      positionAnchor: 'main-tab-bar',
+      ...(tabBarExists && { positionAnchor: 'main-tab-bar' }),
       color: status.color === 'success' ? 'success' : 
              status.color === 'danger' ? 'danger' : 
              status.color === 'warning' ? 'warning' : 'medium'

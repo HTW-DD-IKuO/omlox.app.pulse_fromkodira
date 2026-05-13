@@ -86,23 +86,17 @@
       <ion-card-title>Upload Interval</ion-card-title>
     </ion-card-header>
     <ion-card-content>
-      <ion-item lines="none">
-        <ion-label>
-          <h3>{{ uploadInterval() }} seconds</h3>
-        </ion-label>
-      </ion-item>
-      <ion-range
-        [min]="1"
-        [max]="30"
-        [value]="uploadInterval()"
-        [pin]="true"
-        [snaps]="true"
-        [ticks]="true"
-        (ionInput)="onIntervalChange($event)"
-      >
-        <ion-label slot="start">1s</ion-label>
-        <ion-label slot="end">30s</ion-label>
-      </ion-range>
+      <div class="interval-controls">
+        <ion-button fill="outline" size="small" (click)="decreaseInterval()" [disabled]="!canDecreaseInterval()">
+          <ion-icon name="remove" slot="icon-only"></ion-icon>
+        </ion-button>
+        <div class="interval-display">
+          {{ formatInterval() }}
+        </div>
+        <ion-button fill="outline" size="small" (click)="increaseInterval()" [disabled]="!canIncreaseInterval()">
+          <ion-icon name="add" slot="icon-only"></ion-icon>
+        </ion-button>
+      </div>
     </ion-card-content>
   </ion-card>
 

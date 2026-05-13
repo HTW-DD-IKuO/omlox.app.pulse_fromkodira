@@ -19,6 +19,18 @@ ion-card-title {
   gap: 8px;
 }
 
-ion-range {
-  padding: 16px 0;
+.interval-controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  padding: 8px 0;
+}
+
+.interval-display {
+  text-align: center;
+  flex: 1;
+  font-weight: bold;
+  font-size: 1.1em;
+  margin: 0 16px;
 }

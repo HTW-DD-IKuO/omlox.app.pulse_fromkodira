@@ -1,16 +1,16 @@
 import { Component, computed, effect } from '@angular/core';
-import { IonHeader, IonToolbar, IonTitle, IonContent, IonButton, IonIcon, IonCard, IonCardHeader, IonCardTitle, IonCardContent, IonItem, IonLabel, IonRange, IonText } from '@ionic/angular/standalone';
-import { AlertController, RangeCustomEvent } from '@ionic/angular';
+import { IonHeader, IonToolbar, IonTitle, IonContent, IonButton, IonIcon, IonCard, IonCardHeader, IonCardTitle, IonCardContent, IonItem, IonLabel, IonText } from '@ionic/angular/standalone';
+import { AlertController } from '@ionic/angular';
 import { LocationTrackingService, ConfigService, HeaderService } from '../../services';
 import { addIcons } from 'ionicons';
-import { play, pause, warning, location, checkmarkCircle, alertCircle } from 'ionicons/icons';
+import { play, pause, warning, location, checkmarkCircle, alertCircle, add, remove } from 'ionicons/icons';
 
 @Component({
   selector: 'app-tracking',
   templateUrl: './tracking.page.html',
   styleUrls: ['./tracking.page.scss'],
   standalone: true,
-  imports: [IonHeader, IonToolbar, IonTitle, IonContent, IonButton, IonIcon, IonCard, IonCardHeader, IonCardTitle, IonCardContent, IonItem, IonLabel, IonRange, IonText]
+  imports: [IonHeader, IonToolbar, IonTitle, IonContent, IonButton, IonIcon, IonCard, IonCardHeader, IonCardTitle, IonCardContent, IonItem, IonLabel, IonText]
 })
 export class TrackingPage {
   readonly isTracking = computed(() => this.locationTrackingService.isTracking());
@@ -21,6 +21,9 @@ export class TrackingPage {
   readonly hasLocationPermission = computed(() => this.locationTrackingService.hasLocationPermission());
   readonly uploadInterval = computed(() => this.locationTrackingService.getUploadInterval());
   readonly secondsSinceLastUpload = computed(() => this.locationTrackingService.secondsSinceLastUpload());
+  
+  // Predefined interval values in seconds
+  readonly intervalValues = [1, 5, 10, 30, 60, 300]; // 1s, 5s, 10s, 30s, 1min, 5min
   
   readonly shouldStartWithSettings = computed(() => 
     !this.configService.isConfigured()
@@ -47,7 +50,7 @@ export class TrackingPage {
     private alertController: AlertController,
     public headerService: HeaderService
   ) {
-    addIcons({ play, pause, warning, location, checkmarkCircle, alertCircle });
+    addIcons({ play, pause, warning, location, checkmarkCircle, alertCircle, add, remove });
 
     // Auto-open settings if not configured
     effect(() => {
@@ -95,10 +98,60 @@ export class TrackingPage {
     }
   }
 
-  onIntervalChange(event: Event): void {
-    const customEvent = event as RangeCustomEvent;
-    const value = customEvent.detail.value as number;
-    this.locationTrackingService.updateUploadInterval(value);
+  formatInterval(): string {
+    const interval = this.uploadInterval();
+    if (interval < 60) {
+      return `${interval} ${interval === 1 ? 'second' : 'seconds'}`;
+    } else {
+      const minutes = interval / 60;
+      return `${minutes} ${minutes === 1 ? 'minute' : 'minutes'}`;
+    }
+  }
+
+  private getCurrentIntervalIndex(): number {
+    const currentInterval = this.uploadInterval();
+    const exactIndex = this.intervalValues.indexOf(currentInterval);
+    
+    // If current value is one of our predefined values, return its index
+    if (exactIndex !== -1) {
+      return exactIndex;
+    }
+    
+    // Find the closest predefined value and return its index
+    let closestIndex = 0;
+    let smallestDiff = Math.abs(this.intervalValues[0] - currentInterval);
+    
+    for (let i = 1; i < this.intervalValues.length; i++) {
+      const diff = Math.abs(this.intervalValues[i] - currentInterval);
+      if (diff < smallestDiff) {
+        smallestDiff = diff;
+        closestIndex = i;
+      }
+    }
+    
+    return closestIndex;
+  }
+
+  canDecreaseInterval(): boolean {
+    return this.getCurrentIntervalIndex() > 0;
+  }
+
+  canIncreaseInterval(): boolean {
+    return this.getCurrentIntervalIndex() < this.intervalValues.length - 1;
+  }
+
+  decreaseInterval(): void {
+    const currentIndex = this.getCurrentIntervalIndex();
+    if (currentIndex > 0) {
+      this.locationTrackingService.updateUploadInterval(this.intervalValues[currentIndex - 1]);
+    }
+  }
+
+  increaseInterval(): void {
+    const currentIndex = this.getCurrentIntervalIndex();
+    if (currentIndex < this.intervalValues.length - 1) {
+      this.locationTrackingService.updateUploadInterval(this.intervalValues[currentIndex + 1]);
+    }
   }
 
   clearError(): void {

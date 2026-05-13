@@ -5,7 +5,7 @@ import { NetworkService } from './network.service';
 import { ConfigService } from './config.service';
 import { addIcons } from 'ionicons';
 import { 
-  cloudOffline, sync, refresh, alertCircle, radioButtonOff, 
+  cloudOffline, sync, refresh, alertCircle, wifi, 
   checkmarkCircle, settings 
 } from 'ionicons/icons';
 
@@ -31,7 +31,7 @@ export class HeaderService {
     
     switch (wsState.status) {
       case 'connected':
-        return { color: 'success', icon: 'checkmark-circle' };
+        return { color: 'success', icon: 'wifi' };
       case 'connecting':
         return { color: 'primary', icon: 'sync' };
       case 'reconnecting':
@@ -39,7 +39,7 @@ export class HeaderService {
       case 'error':
         return { color: 'danger', icon: 'alert-circle' };
       default:
-        return { color: 'medium', icon: 'radio-button-off' };
+        return { color: 'medium', icon: 'wifi' };
     }
   });
 
@@ -53,7 +53,7 @@ export class HeaderService {
   ) {
     // Register all header icons
     addIcons({ 
-      cloudOffline, sync, refresh, alertCircle, radioButtonOff, 
+      cloudOffline, sync, refresh, alertCircle, wifi, 
       checkmarkCircle, settings 
     });
   }

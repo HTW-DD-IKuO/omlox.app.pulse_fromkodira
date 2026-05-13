@@ -18,6 +18,7 @@ export class LocationTrackingService {
   readonly lastUploadTime = signal<Date | null>(null);
   readonly uploadError = signal<string | null>(null);
   readonly secondsSinceLastUpload = signal<number>(0);
+  private readonly uploadInterval = signal<number>(5); // Default 5 seconds
 
   constructor(
     private gpsService: GpsService,
@@ -85,7 +86,7 @@ export class LocationTrackingService {
   }
 
   private startPeriodicUploads(): void {
-    const intervalSeconds = this.configService.getGpsInterval();
+    const intervalSeconds = this.uploadInterval();
     
     this.uploadSubscription = interval(intervalSeconds * 1000).pipe(
       filter(() => this.isTracking() && this.networkService.isOnline()),
@@ -141,7 +142,7 @@ export class LocationTrackingService {
   }
 
   updateUploadInterval(seconds: number): void {
-    this.configService.updateConfig({ gpsIntervalSeconds: seconds });
+    this.uploadInterval.set(seconds);
     
     // Restart periodic uploads with new interval if currently tracking
     if (this.isTracking()) {
@@ -176,7 +177,7 @@ export class LocationTrackingService {
   }
 
   getUploadInterval(): number {
-    return this.configService.getGpsInterval();
+    return this.uploadInterval();
   }
 
   formatLastUploadTime(): string {

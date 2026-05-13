@@ -4,7 +4,7 @@
       <ion-back-button defaultHref="/tabs/events"></ion-back-button>
     </ion-buttons>
     <ion-title>Manage Subscriptions</ion-title>
-    <ion-button slot="end" fill="clear" size="small" [disabled]="true">
+    <ion-button slot="end" fill="clear" size="small" (click)="headerService.showConnectionStatus()">
       <ion-icon [name]="headerService.connectionIcon()"></ion-icon>
     </ion-button>
   </ion-toolbar>

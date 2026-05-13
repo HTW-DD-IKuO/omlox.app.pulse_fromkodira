@@ -1,5 +1,5 @@
 import { Injectable, signal } from '@angular/core';
-import { OmloxConfig, DEFAULT_CONFIG } from '../models';
+import { OmloxConfig } from '../models';
 
 @Injectable({
   providedIn: 'root'
@@ -30,15 +30,9 @@ export class ConfigService {
 
   saveConfig(config: OmloxConfig): void {
     try {
-      // Merge with defaults
-      const fullConfig: OmloxConfig = {
-        ...DEFAULT_CONFIG,
-        ...config
-      } as OmloxConfig;
-
-      localStorage.setItem(this.STORAGE_KEY, JSON.stringify(fullConfig));
-      this.config.set(fullConfig);
-      this.isConfigured.set(this.validateConfig(fullConfig));
+      localStorage.setItem(this.STORAGE_KEY, JSON.stringify(config));
+      this.config.set(config);
+      this.isConfigured.set(this.validateConfig(config));
     } catch (error) {
       console.error('Error saving config to localStorage:', error);
       throw new Error('Failed to save configuration');
@@ -68,8 +62,7 @@ export class ConfigService {
       config.hubBaseUrl?.trim() &&
       config.websocketUrl?.trim() &&
       config.authToken?.trim() &&
-      config.trackableId?.trim() &&
-      config.gpsIntervalSeconds > 0
+      config.trackableId?.trim()
     );
   }
 
@@ -93,8 +86,4 @@ export class ConfigService {
     return config?.hubBaseUrl || null;
   }
 
-  getGpsInterval(): number {
-    const config = this.config();
-    return config?.gpsIntervalSeconds || DEFAULT_CONFIG.gpsIntervalSeconds!;
-  }
 }

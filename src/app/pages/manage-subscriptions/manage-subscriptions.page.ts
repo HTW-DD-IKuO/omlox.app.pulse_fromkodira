@@ -199,7 +199,8 @@ export class ManageSubscriptionsPage {
       message,
       duration: 2000,
       color: 'success',
-      position: 'bottom'
+      position: 'bottom',
+      positionAnchor: 'main-tab-bar'
     });
     await toast.present();
   }

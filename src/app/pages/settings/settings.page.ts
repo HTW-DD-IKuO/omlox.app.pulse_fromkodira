@@ -53,8 +53,7 @@ export class SettingsPage {
       hubBaseUrl: ['', [Validators.required, this.urlValidator]],
       websocketUrl: ['', [Validators.required, this.urlValidator]],
       authToken: ['', [Validators.required, Validators.minLength(10)]],
-      trackableId: ['', [Validators.required, Validators.minLength(3)]],
-      gpsIntervalSeconds: [5, [Validators.required, Validators.min(1), Validators.max(30)]]
+      trackableId: ['', [Validators.required, Validators.minLength(3)]]
     });
   }
 
@@ -91,8 +90,7 @@ export class SettingsPage {
       hubBaseUrl: '',
       websocketUrl: '',
       authToken: '',
-      trackableId: '',
-      gpsIntervalSeconds: 5
+      trackableId: ''
     });
   }
 
@@ -149,8 +147,7 @@ export class SettingsPage {
       hubBaseUrl: 'Hub Base URL',
       websocketUrl: 'WebSocket URL',
       authToken: 'Auth Token',
-      trackableId: 'Trackable ID',
-      gpsIntervalSeconds: 'GPS Interval'
+      trackableId: 'Trackable ID'
     };
     return displayNames[fieldName] || fieldName;
   }
@@ -173,7 +170,8 @@ export class SettingsPage {
       message,
       duration: 3000,
       color: 'success',
-      position: 'bottom'
+      position: 'bottom',
+      positionAnchor: 'main-tab-bar'
     });
     await toast.present();
   }

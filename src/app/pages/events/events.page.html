@@ -1,7 +1,7 @@
 <ion-header [translucent]="true">
   <ion-toolbar>
     <ion-title>Event Log</ion-title>
-    <ion-button slot="end" fill="clear" size="small" [disabled]="true">
+    <ion-button slot="end" fill="clear" size="small" (click)="headerService.showConnectionStatus()">
       <ion-icon [name]="headerService.connectionIcon()"></ion-icon>
     </ion-button>
   </ion-toolbar>

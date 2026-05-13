@@ -1,7 +1,7 @@
 <ion-header [translucent]="true">
   <ion-toolbar>
     <ion-title>Settings</ion-title>
-    <ion-button slot="end" fill="clear" size="small" [disabled]="true">
+    <ion-button slot="end" fill="clear" size="small" (click)="headerService.showConnectionStatus()">
       <ion-icon [name]="headerService.connectionIcon()"></ion-icon>
     </ion-button>
   </ion-toolbar>
@@ -91,23 +91,6 @@
           </ion-text>
         }
 
-        <!-- GPS Interval -->
-        <ion-item>
-          <ion-label position="stacked">GPS Update Interval (seconds) *</ion-label>
-          <ion-input 
-            formControlName="gpsIntervalSeconds"
-            type="number"
-            min="1"
-            max="30"
-            placeholder="5"
-            [class.ion-invalid]="getFieldError('gpsIntervalSeconds')"
-          ></ion-input>
-        </ion-item>
-        @if (getFieldError('gpsIntervalSeconds')) {
-          <ion-text color="danger" class="error-text">
-            {{ getFieldError('gpsIntervalSeconds') }}
-          </ion-text>
-        }
 
       </ion-card-content>
     </ion-card>
@@ -154,7 +137,7 @@
   @if (isConfigured()) {
     <ion-card color="success">
       <ion-card-content>
-        <ion-text color="success">
+        <ion-text color="light">
           ✓ Configuration is complete and valid
         </ion-text>
       </ion-card-content>
@@ -162,7 +145,7 @@
   } @else {
     <ion-card color="warning">
       <ion-card-content>
-        <ion-text color="warning">
+        <ion-text color="dark">
           ⚠️ Configuration is incomplete. Please fill in all required fields.
         </ion-text>
       </ion-card-content>

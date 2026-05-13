@@ -3,9 +3,4 @@ export interface OmloxConfig {
   websocketUrl: string;
   authToken: string;
   trackableId: string;
-  gpsIntervalSeconds: number;
 }
-
-export const DEFAULT_CONFIG: Partial<OmloxConfig> = {
-  gpsIntervalSeconds: 5
-};

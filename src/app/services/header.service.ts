@@ -1,4 +1,5 @@
 import { Injectable, signal, computed } from '@angular/core';
+import { ToastController } from '@ionic/angular';
 import { WebSocketService } from './websocket.service';
 import { NetworkService } from './network.service';
 import { ConfigService } from './config.service';
@@ -47,7 +48,8 @@ export class HeaderService {
   constructor(
     private websocketService: WebSocketService,
     private networkService: NetworkService,
-    private configService: ConfigService
+    private configService: ConfigService,
+    private toastController: ToastController
   ) {
     // Register all header icons
     addIcons({ 
@@ -62,5 +64,53 @@ export class HeaderService {
 
   setBackButton(show: boolean): void {
     this.showBackButton.set(show);
+  }
+
+  async showConnectionStatus(): Promise<void> {
+    const status = this.connectionStatus();
+    const wsState = this.websocketService.connectionState();
+    const websocketUrl = this.configService.getWebSocketUrl();
+    const isOnline = this.networkService.networkStatus().connected;
+
+    let message = '';
+    
+    if (!isOnline) {
+      message = 'Device is offline';
+    } else if (!this.configService.isConfigured()) {
+      message = 'Not configured - please complete setup in Settings';
+    } else if (websocketUrl) {
+      const baseUrl = websocketUrl.replace('/corivahub/v2/ws/socket', '');
+      
+      switch (wsState.status) {
+        case 'connected':
+          message = `WebSocket connected to ${baseUrl}`;
+          break;
+        case 'connecting':
+          message = `WebSocket connecting to ${baseUrl}`;
+          break;
+        case 'reconnecting':
+          message = `WebSocket reconnecting to ${baseUrl}`;
+          break;
+        case 'error':
+          message = `WebSocket error: ${wsState.error || 'Connection failed'}`;
+          break;
+        default:
+          message = `WebSocket disconnected from ${baseUrl}`;
+      }
+    } else {
+      message = 'WebSocket URL not configured';
+    }
+
+    const toast = await this.toastController.create({
+      message,
+      duration: 5000,
+      position: 'bottom',
+      positionAnchor: 'main-tab-bar',
+      color: status.color === 'success' ? 'success' : 
+             status.color === 'danger' ? 'danger' : 
+             status.color === 'warning' ? 'warning' : 'medium'
+    });
+    
+    await toast.present();
   }
 }

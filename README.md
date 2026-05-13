@@ -45,10 +45,10 @@ Mobile App
    - WebSocket URL: `wss://your-hub-host/corivahub/v2/ws/socket` (full WebSocket URL with path)
    - Authentication Token: Your Bearer token
    - Trackable ID: Unique identifier for this device
-   - GPS Interval: Position update frequency (1-30 seconds)
 
 2. **Start tracking** (Location Tracking tab):
    - Grant location permissions when prompted
+   - Adjust GPS upload interval (1-30 seconds) using the slider
    - Click "Start Tracking" to begin GPS position uploads
    - Monitor upload status and current coordinates
 
@@ -98,8 +98,7 @@ npx cap open android
   "hubBaseUrl": "https://demo.omlox.io",
   "websocketUrl": "wss://demo.omlox.io/corivahub/v2/ws/socket", 
   "authToken": "your-bearer-token-here",
-  "trackableId": "mobile-device-001",
-  "gpsIntervalSeconds": 5
+  "trackableId": "mobile-device-001"
 }
 ```
 

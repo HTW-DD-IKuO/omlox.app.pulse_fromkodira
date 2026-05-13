@@ -56,7 +56,19 @@ export class OmloxRestService {
     if (!baseUrl) {
       return null;
     }
-    return `${baseUrl.replace(/\/$/, '')}${endpoint}`;
+    
+    // Clean base URL and endpoint
+    const cleanBaseUrl = baseUrl.replace(/\/$/, '');
+    const cleanEndpoint = endpoint.startsWith('/') ? endpoint : `/${endpoint}`;
+    
+    // If base URL already contains /corivahub/v2, don't add it again
+    if (cleanBaseUrl.endsWith('/corivahub/v2')) {
+      // Remove /corivahub/v2 from endpoint if base already has it
+      const endpointWithoutPrefix = cleanEndpoint.replace(/^\/corivahub\/v2/, '');
+      return `${cleanBaseUrl}${endpointWithoutPrefix}`;
+    }
+    
+    return `${cleanBaseUrl}${cleanEndpoint}`;
   }
 
   // Check if trackable exists
@@ -223,11 +235,19 @@ export class OmloxRestService {
     let errorMessage = 'Unknown error occurred';
     
     if (error.error instanceof ErrorEvent) {
-      // Client-side error
+      // Client-side error (including CORS)
       errorMessage = error.error.message;
+      
+      // Check for CORS-specific error
+      if (error.error.message.includes('CORS') || error.status === 0) {
+        errorMessage = 'CORS Error: This app must run as a native mobile app to connect to the omlox Hub. Web browsers block cross-origin requests for security reasons.';
+      }
     } else {
       // Server-side error
       switch (error.status) {
+        case 0:
+          errorMessage = 'Network Error: Unable to connect to server. Check your URL and network connection, or run as native app to avoid CORS restrictions.';
+          break;
         case 401:
           errorMessage = 'Authentication failed. Please check your token.';
           break;
@@ -235,7 +255,7 @@ export class OmloxRestService {
           errorMessage = 'Access forbidden. Please check your permissions.';
           break;
         case 404:
-          errorMessage = 'Resource not found.';
+          errorMessage = 'Resource not found. Please verify the Hub Base URL and trackable configuration.';
           break;
         case 500:
           errorMessage = 'Server error. Please try again later.';

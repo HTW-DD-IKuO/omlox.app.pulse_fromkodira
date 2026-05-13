@@ -41,8 +41,8 @@ Mobile App
 ## Getting Started
 
 1. **Configure the app** (Settings tab):
-   - Hub Base URL: `https://your-hub-host`
-   - WebSocket URL: `wss://your-hub-host/corivahub/v2/ws/socket`
+   - Hub Base URL: `https://your-hub-host` (base URL only, without `/corivahub/v2` path)
+   - WebSocket URL: `wss://your-hub-host/corivahub/v2/ws/socket` (full WebSocket URL with path)
    - Authentication Token: Your Bearer token
    - Trackable ID: Unique identifier for this device
    - GPS Interval: Position update frequency (1-30 seconds)
@@ -114,3 +114,12 @@ npx cap open android
 - Single unified header with connection status icon
 - Back button navigation for secondary screens
 - Manage Subscriptions accessible from Event Log tab
+
+### Important: CORS Limitations
+
+When running in a web browser, you may encounter CORS (Cross-Origin Resource Sharing) errors when trying to connect to the omlox Hub API. This is expected behavior - web browsers block cross-origin requests for security reasons. 
+
+**To avoid CORS issues:**
+- Run the app as a native mobile app using `npx cap run ios` or `npx cap run android`
+- For development, the WebSocket connections may still work in browsers even if REST API calls fail
+- The dummy GPS provider allows for UI testing in web browsers without actual location uploads

@@ -1,4 +1,4 @@
-import { Component, signal, computed } from '@angular/core';
+import { Component, signal, computed, effect } from '@angular/core';
 import { FormBuilder, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms';
 import { IonHeader, IonToolbar, IonTitle, IonButtons, IonBackButton, IonContent, IonItem, IonLabel, IonButton, IonIcon, IonCard, IonCardHeader, IonCardTitle, IonCardContent, IonInput, IonTextarea, IonText, IonToggle } from '@ionic/angular/standalone';
 import { AlertController, ToastController } from '@ionic/angular';
@@ -6,6 +6,8 @@ import { WebSocketService, HeaderService } from '../../services';
 import { Subscription } from '../../models';
 import { addIcons } from 'ionicons';
 import { add, close, checkmark, settings } from 'ionicons/icons';
+import { filter } from 'rxjs/operators';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
 interface PredefinedTopic {
   name: string;
@@ -28,6 +30,7 @@ export class ManageSubscriptionsPage {
   readonly subscriptions = this.websocketService.subscriptions;
   readonly connectionStatus = this.websocketService.connectionState;
   readonly showCustomForm = signal(false);
+  readonly pendingSubscriptions = signal<Set<string>>(new Set());
   
   readonly customSubscriptionForm: FormGroup;
   
@@ -81,6 +84,28 @@ export class ManageSubscriptionsPage {
       topic: ['', [Validators.required]],
       params: ['{}']
     });
+
+    // Listen to WebSocket messages to track subscription success/failure
+    this.websocketService.messages$.pipe(
+      takeUntilDestroyed(),
+      filter(message => message.event === 'subscribed' || message.event === 'error')
+    ).subscribe(message => {
+      if (message.event === 'subscribed') {
+        // Remove from pending when subscription succeeds
+        this.pendingSubscriptions.update(pending => {
+          const newPending = new Set(pending);
+          newPending.delete(message.topic);
+          return newPending;
+        });
+        // Show success message only when actually subscribed
+        this.showSuccessToast(`Subscribed to ${message.topic}`);
+      } else if (message.event === 'error') {
+        // Handle subscription errors - we need to identify which topic failed
+        // This is tricky because error messages don't contain topic info
+        // We'll clear all pending subscriptions and show error
+        this.handleSubscriptionError(message.description);
+      }
+    });
   }
 
   subscribeToPredefined(topic: PredefinedTopic): void {
@@ -107,9 +132,21 @@ export class ManageSubscriptionsPage {
         this.showNotConnectedAlert();
         return;
       }
+      
+      // Add to pending subscriptions
+      this.pendingSubscriptions.update(pending => new Set([...pending, topic.name]));
+      
       console.log(`Subscribing to topic: ${topic.name}`, topic.params);
       this.websocketService.subscribe(topic.name, topic.params);
-      this.showSuccessToast(`Subscribed to ${topic.name}`);
+      
+      // Set a timeout to reset toggle if no response received
+      setTimeout(() => {
+        if (this.pendingSubscriptions().has(topic.name)) {
+          // Still pending after timeout - reset toggle
+          this.resetToggleForTopic(topic.name);
+          this.showErrorToast(`Subscription to ${topic.name} timed out`);
+        }
+      }, 10000); // 10 second timeout
     } else {
       // Unsubscribe directly
       const subscription = this.getTopicSubscription(topic.name);
@@ -195,6 +232,33 @@ export class ManageSubscriptionsPage {
     return this.subscriptions().some(sub => sub.topic === topicName);
   }
 
+  private handleSubscriptionError(errorDescription: string): void {
+    // Clear all pending subscriptions and reset their toggles
+    const pendingTopics = Array.from(this.pendingSubscriptions());
+    this.pendingSubscriptions.set(new Set());
+    
+    pendingTopics.forEach(topicName => {
+      this.resetToggleForTopic(topicName);
+    });
+    
+    this.showErrorToast(`Subscription failed: ${errorDescription}`);
+  }
+
+  private resetToggleForTopic(topicName: string): void {
+    // Find the toggle element and reset it
+    const toggleElement = document.querySelector(`ion-toggle[data-topic="${topicName}"]`) as any;
+    if (toggleElement) {
+      toggleElement.checked = false;
+    }
+    
+    // Remove from pending
+    this.pendingSubscriptions.update(pending => {
+      const newPending = new Set(pending);
+      newPending.delete(topicName);
+      return newPending;
+    });
+  }
+
   private async showNotConnectedAlert(): Promise<void> {
     const alert = await this.alertController.create({
       header: 'Not Connected',
@@ -223,15 +287,21 @@ export class ManageSubscriptionsPage {
   }
 
   private async showSuccessToast(message: string): Promise<void> {
-    // Check if tab bar exists (only on main tab pages)
-    const tabBarExists = document.getElementById('main-tab-bar');
-    
     const toast = await this.toastController.create({
       message,
       duration: 2000,
       color: 'success',
-      position: 'bottom',
-      ...(tabBarExists && { positionAnchor: 'main-tab-bar' })
+      position: 'bottom'
+    });
+    await toast.present();
+  }
+
+  private async showErrorToast(message: string): Promise<void> {
+    const toast = await this.toastController.create({
+      message,
+      duration: 3000,
+      color: 'danger',
+      position: 'bottom'
     });
     await toast.present();
   }

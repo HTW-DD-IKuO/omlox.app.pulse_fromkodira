@@ -43,6 +43,7 @@
             slot="end"
             [checked]="isPredefinedTopicSubscribed(topic.name)"
             [disabled]="!isConnected()"
+            [attr.data-topic]="topic.name"
             (ionChange)="toggleTopicSubscription(topic, $event)">
           </ion-toggle>
         </ion-item>

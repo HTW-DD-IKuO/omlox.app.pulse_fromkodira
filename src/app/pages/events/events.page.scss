@@ -1,0 +1,57 @@
+.event-header-actions {
+  padding: 16px;
+  display: flex;
+  justify-content: center;
+  background: var(--ion-color-light);
+  border-bottom: 1px solid var(--ion-color-light-shade);
+}
+
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 64px 32px;
+  text-align: center;
+  height: 50vh;
+}
+
+.empty-state ion-icon {
+  margin-bottom: 16px;
+}
+
+.empty-state h3 {
+  margin: 16px 0 8px 0;
+  color: var(--ion-color-dark);
+}
+
+.empty-state p {
+  margin: 0 0 32px 0;
+  color: var(--ion-color-medium);
+  max-width: 300px;
+}
+
+.event-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+
+.timestamp {
+  font-size: 0.8rem;
+}
+
+.color-indicator {
+  width: 4px;
+  height: 100%;
+  position: absolute;
+  left: 0;
+  top: 0;
+  border-radius: 0 2px 2px 0;
+}
+
+ion-item {
+  position: relative;
+  --padding-start: 8px;
+}

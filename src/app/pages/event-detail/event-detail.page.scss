@@ -1,0 +1,65 @@
+.event-actions {
+  padding: 16px;
+  display: flex;
+  justify-content: center;
+  background: var(--ion-color-light);
+  border-bottom: 1px solid var(--ion-color-light-shade);
+}
+
+.view-selector {
+  padding: 16px;
+  background: var(--ion-color-light);
+}
+
+.json-content, .json-preview {
+  font-family: 'Courier New', monospace;
+  font-size: 0.8rem;
+  line-height: 1.4;
+  background: var(--ion-color-light);
+  padding: 12px;
+  border-radius: 4px;
+  overflow-x: auto;
+  white-space: pre-wrap;
+  word-break: break-all;
+}
+
+.json-preview {
+  max-height: 200px;
+  overflow-y: auto;
+}
+
+.color-indicator {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  border: 2px solid var(--ion-color-light);
+}
+
+.error-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 64px 32px;
+  text-align: center;
+  height: 60vh;
+}
+
+.error-state h3 {
+  margin: 16px 0 8px 0;
+  color: var(--ion-color-dark);
+}
+
+.error-state p {
+  margin: 0 0 32px 0;
+  color: var(--ion-color-medium);
+}
+
+ion-card {
+  margin: 16px;
+}
+
+ion-item {
+  --padding-start: 0;
+  --padding-end: 0;
+}

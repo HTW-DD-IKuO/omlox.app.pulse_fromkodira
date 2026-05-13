@@ -1,0 +1,29 @@
+.form-actions {
+  display: flex;
+  gap: 12px;
+  margin-top: 16px;
+}
+
+.form-actions ion-button {
+  flex: 1;
+}
+
+ion-card {
+  margin: 16px;
+}
+
+ion-item {
+  --padding-start: 0;
+  --padding-end: 0;
+  margin-bottom: 8px;
+}
+
+ion-chip {
+  --color: white;
+  font-weight: 500;
+}
+
+ion-textarea {
+  font-family: monospace;
+  font-size: 0.9rem;
+}

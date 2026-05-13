@@ -1,0 +1,32 @@
+.action-buttons {
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.error-text {
+  font-size: 0.875rem;
+  margin-left: 16px;
+  margin-top: 4px;
+  display: block;
+}
+
+ion-card {
+  margin: 16px;
+}
+
+ion-item {
+  --padding-start: 0;
+  --padding-end: 0;
+  margin-bottom: 8px;
+}
+
+ion-input.ion-invalid {
+  --color: var(--ion-color-danger);
+  --placeholder-color: var(--ion-color-danger);
+}
+
+form {
+  padding-bottom: 16px;
+}

@@ -1,0 +1,172 @@
+<ion-header [translucent]="true">
+  <ion-toolbar>
+    <ion-title>Settings</ion-title>
+    <ion-button slot="end" fill="clear" size="small" [disabled]="true">
+      <ion-icon [name]="headerService.connectionIcon()"></ion-icon>
+    </ion-button>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true">
+
+  <form [formGroup]="configForm" (ngSubmit)="saveConfig()">
+    <!-- omlox Hub Configuration -->
+    <ion-card>
+      <ion-card-header>
+        <ion-card-title>omlox Hub Configuration</ion-card-title>
+      </ion-card-header>
+      <ion-card-content>
+        
+        <!-- Hub Base URL -->
+        <ion-item>
+          <ion-label position="stacked">Hub Base URL *</ion-label>
+          <ion-input 
+            formControlName="hubBaseUrl"
+            type="url"
+            placeholder="https://your-hub-host"
+            [class.ion-invalid]="getFieldError('hubBaseUrl')"
+          ></ion-input>
+        </ion-item>
+        @if (getFieldError('hubBaseUrl')) {
+          <ion-text color="danger" class="error-text">
+            {{ getFieldError('hubBaseUrl') }}
+          </ion-text>
+        }
+
+        <!-- WebSocket URL -->
+        <ion-item>
+          <ion-label position="stacked">WebSocket URL *</ion-label>
+          <ion-input 
+            formControlName="websocketUrl"
+            type="url"
+            placeholder="wss://your-hub-host/corivahub/v2/ws/socket"
+            [class.ion-invalid]="getFieldError('websocketUrl')"
+          ></ion-input>
+        </ion-item>
+        @if (getFieldError('websocketUrl')) {
+          <ion-text color="danger" class="error-text">
+            {{ getFieldError('websocketUrl') }}
+          </ion-text>
+        }
+
+        <!-- Auth Token -->
+        <ion-item>
+          <ion-label position="stacked">Authentication Token *</ion-label>
+          <ion-input 
+            formControlName="authToken"
+            type="password"
+            placeholder="Bearer token for API access"
+            [class.ion-invalid]="getFieldError('authToken')"
+          ></ion-input>
+        </ion-item>
+        @if (getFieldError('authToken')) {
+          <ion-text color="danger" class="error-text">
+            {{ getFieldError('authToken') }}
+          </ion-text>
+        }
+
+      </ion-card-content>
+    </ion-card>
+
+    <!-- Tracking Configuration -->
+    <ion-card>
+      <ion-card-header>
+        <ion-card-title>Tracking Configuration</ion-card-title>
+      </ion-card-header>
+      <ion-card-content>
+
+        <!-- Trackable ID -->
+        <ion-item>
+          <ion-label position="stacked">Trackable ID *</ion-label>
+          <ion-input 
+            formControlName="trackableId"
+            type="text"
+            placeholder="unique-device-id"
+            [class.ion-invalid]="getFieldError('trackableId')"
+          ></ion-input>
+        </ion-item>
+        @if (getFieldError('trackableId')) {
+          <ion-text color="danger" class="error-text">
+            {{ getFieldError('trackableId') }}
+          </ion-text>
+        }
+
+        <!-- GPS Interval -->
+        <ion-item>
+          <ion-label position="stacked">GPS Update Interval (seconds) *</ion-label>
+          <ion-input 
+            formControlName="gpsIntervalSeconds"
+            type="number"
+            min="1"
+            max="30"
+            placeholder="5"
+            [class.ion-invalid]="getFieldError('gpsIntervalSeconds')"
+          ></ion-input>
+        </ion-item>
+        @if (getFieldError('gpsIntervalSeconds')) {
+          <ion-text color="danger" class="error-text">
+            {{ getFieldError('gpsIntervalSeconds') }}
+          </ion-text>
+        }
+
+      </ion-card-content>
+    </ion-card>
+
+    <!-- Action Buttons -->
+    <div class="action-buttons">
+      <ion-button 
+        expand="block" 
+        type="submit" 
+        color="primary"
+        [disabled]="!canSave()"
+      >
+        <ion-icon name="save" slot="start"></ion-icon>
+        {{ isSaving() ? 'Saving...' : 'Save Configuration' }}
+      </ion-button>
+
+      <ion-button 
+        expand="block" 
+        fill="outline" 
+        color="medium"
+        type="button"
+        (click)="resetToDefaults()"
+      >
+        <ion-icon name="refresh" slot="start"></ion-icon>
+        Reset Form
+      </ion-button>
+
+      @if (isConfigured()) {
+        <ion-button 
+          expand="block" 
+          fill="outline" 
+          color="danger"
+          type="button"
+          (click)="clearConfiguration()"
+        >
+          Clear Configuration
+        </ion-button>
+      }
+    </div>
+
+  </form>
+
+  <!-- Configuration Status -->
+  @if (isConfigured()) {
+    <ion-card color="success">
+      <ion-card-content>
+        <ion-text color="success">
+          ✓ Configuration is complete and valid
+        </ion-text>
+      </ion-card-content>
+    </ion-card>
+  } @else {
+    <ion-card color="warning">
+      <ion-card-content>
+        <ion-text color="warning">
+          ⚠️ Configuration is incomplete. Please fill in all required fields.
+        </ion-text>
+      </ion-card-content>
+    </ion-card>
+  }
+
+</ion-content>

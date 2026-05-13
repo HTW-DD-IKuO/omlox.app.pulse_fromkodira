@@ -1,0 +1,280 @@
+import { Injectable, signal, effect } from '@angular/core';
+import { BehaviorSubject, Observable, Subject, timer } from 'rxjs';
+import { 
+  WebSocketMessage, 
+  WebSocketSubscribeRequest, 
+  WebSocketUnsubscribeRequest,
+  Subscription,
+  EventLogEntry,
+  ConnectionState,
+  ConnectionStatus
+} from '../models';
+import { ConfigService } from './config.service';
+
+@Injectable({
+  providedIn: 'root'
+})
+export class WebSocketService {
+  private ws: WebSocket | null = null;
+  private reconnectTimer: any;
+  private reconnectAttempts = 0;
+  private readonly MAX_RECONNECT_ATTEMPTS = 5;
+  private readonly RECONNECT_INTERVAL = 5000; // 5 seconds
+  private subscriptionCounter = 1;
+
+  // Signals for reactive state
+  readonly connectionState = signal<ConnectionState>({
+    status: 'disconnected',
+    reconnectAttempts: 0
+  });
+
+  readonly subscriptions = signal<Subscription[]>([]);
+  readonly eventLog = signal<EventLogEntry[]>([]);
+
+  // Subjects for observables
+  private messageSubject = new Subject<WebSocketMessage>();
+  private errorSubject = new Subject<string>();
+
+  // Public observables
+  readonly messages$ = this.messageSubject.asObservable();
+  readonly errors$ = this.errorSubject.asObservable();
+
+  // Predefined topic colors
+  private readonly TOPIC_COLORS = [
+    '#e74c3c', '#3498db', '#2ecc71', '#f39c12', '#9b59b6',
+    '#1abc9c', '#34495e', '#e67e22', '#95a5a6', '#16a085'
+  ];
+  private colorIndex = 0;
+
+  constructor(private configService: ConfigService) {
+    // Auto-connect when config is available
+    effect(() => {
+      if (this.configService.isConfigured()) {
+        this.connect();
+      } else {
+        this.disconnect();
+      }
+    });
+  }
+
+  connect(): void {
+    const wsUrl = this.configService.getWebSocketUrl();
+    if (!wsUrl) {
+      this.updateConnectionState('error', 'WebSocket URL not configured');
+      return;
+    }
+
+    if (this.ws?.readyState === WebSocket.CONNECTING || this.ws?.readyState === WebSocket.OPEN) {
+      return; // Already connecting or connected
+    }
+
+    this.updateConnectionState('connecting');
+    
+    try {
+      this.ws = new WebSocket(wsUrl);
+      this.setupWebSocketHandlers();
+    } catch (error) {
+      this.updateConnectionState('error', `Failed to create WebSocket: ${error}`);
+    }
+  }
+
+  disconnect(): void {
+    this.clearReconnectTimer();
+    if (this.ws) {
+      this.ws.close();
+      this.ws = null;
+    }
+    this.updateConnectionState('disconnected');
+    this.clearSubscriptions();
+  }
+
+  subscribe(topic: string, params?: any): void {
+    if (!this.isConnected()) {
+      this.errorSubject.next('Not connected to WebSocket');
+      return;
+    }
+
+    const token = this.configService.getAuthToken();
+    const request: WebSocketSubscribeRequest = {
+      event: 'subscribe',
+      topic,
+      params: {
+        ...params,
+        ...(token && { token })
+      }
+    };
+
+    this.sendMessage(request);
+  }
+
+  unsubscribe(subscriptionId: number): void {
+    if (!this.isConnected()) {
+      this.errorSubject.next('Not connected to WebSocket');
+      return;
+    }
+
+    const request: WebSocketUnsubscribeRequest = {
+      event: 'unsubscribe',
+      subscription_id: subscriptionId
+    };
+
+    this.sendMessage(request);
+  }
+
+  private setupWebSocketHandlers(): void {
+    if (!this.ws) return;
+
+    this.ws.onopen = () => {
+      this.updateConnectionState('connected');
+      this.reconnectAttempts = 0;
+      this.resubscribeActiveTopics();
+    };
+
+    this.ws.onclose = (event) => {
+      this.handleDisconnection();
+    };
+
+    this.ws.onerror = (error) => {
+      this.updateConnectionState('error', 'WebSocket error occurred');
+      this.errorSubject.next('WebSocket error occurred');
+    };
+
+    this.ws.onmessage = (event) => {
+      try {
+        const message = JSON.parse(event.data) as WebSocketMessage;
+        this.handleMessage(message);
+      } catch (error) {
+        this.errorSubject.next(`Failed to parse WebSocket message: ${error}`);
+      }
+    };
+  }
+
+  private handleMessage(message: WebSocketMessage): void {
+    this.addToEventLog(message);
+    this.messageSubject.next(message);
+
+    switch (message.event) {
+      case 'subscribed':
+        this.addSubscription(message.topic, message.subscription_id);
+        break;
+      case 'unsubscribed':
+        this.removeSubscription(message.subscription_id);
+        break;
+      case 'error':
+        this.errorSubject.next(`Server error: ${message.description} (Code: ${message.code})`);
+        break;
+    }
+  }
+
+  private addSubscription(topic: string, subscriptionId: number): void {
+    const color = this.getNextColor();
+    const subscription: Subscription = {
+      id: subscriptionId,
+      topic,
+      color,
+      active: true
+    };
+
+    this.subscriptions.update(subs => [...subs, subscription]);
+  }
+
+  private removeSubscription(subscriptionId: number): void {
+    this.subscriptions.update(subs => 
+      subs.filter(sub => sub.id !== subscriptionId)
+    );
+  }
+
+  private clearSubscriptions(): void {
+    this.subscriptions.set([]);
+  }
+
+  private addToEventLog(message: WebSocketMessage): void {
+    const subscription = this.subscriptions().find(sub => 
+      'subscription_id' in message && sub.id === message.subscription_id
+    );
+
+    const entry: EventLogEntry = {
+      id: `${Date.now()}_${Math.random()}`,
+      timestamp: new Date(),
+      event: message.event,
+      topic: 'topic' in message ? message.topic : undefined,
+      subscription_id: 'subscription_id' in message ? message.subscription_id : undefined,
+      rawMessage: message,
+      color: subscription?.color
+    };
+
+    this.eventLog.update(log => [entry, ...log].slice(0, 500)); // Keep last 500 events
+  }
+
+  private sendMessage(message: any): void {
+    if (this.ws?.readyState === WebSocket.OPEN) {
+      this.ws.send(JSON.stringify(message));
+    } else {
+      this.errorSubject.next('WebSocket not connected');
+    }
+  }
+
+  private handleDisconnection(): void {
+    if (this.reconnectAttempts < this.MAX_RECONNECT_ATTEMPTS) {
+      this.updateConnectionState('reconnecting');
+      this.scheduleReconnect();
+    } else {
+      this.updateConnectionState('error', 'Max reconnection attempts reached');
+    }
+  }
+
+  private scheduleReconnect(): void {
+    this.clearReconnectTimer();
+    this.reconnectTimer = setTimeout(() => {
+      this.reconnectAttempts++;
+      this.connect();
+    }, this.RECONNECT_INTERVAL * Math.pow(2, this.reconnectAttempts)); // Exponential backoff
+  }
+
+  private clearReconnectTimer(): void {
+    if (this.reconnectTimer) {
+      clearTimeout(this.reconnectTimer);
+      this.reconnectTimer = null;
+    }
+  }
+
+  private resubscribeActiveTopics(): void {
+    const activeSubscriptions = this.subscriptions().filter(sub => sub.active);
+    activeSubscriptions.forEach(sub => {
+      this.subscribe(sub.topic, sub.params);
+    });
+  }
+
+  private updateConnectionState(status: ConnectionStatus, error?: string): void {
+    this.connectionState.update(state => ({
+      ...state,
+      status,
+      error,
+      reconnectAttempts: this.reconnectAttempts,
+      ...(status === 'connected' && { lastConnected: new Date() })
+    }));
+  }
+
+  private getNextColor(): string {
+    const color = this.TOPIC_COLORS[this.colorIndex];
+    this.colorIndex = (this.colorIndex + 1) % this.TOPIC_COLORS.length;
+    return color;
+  }
+
+  private isConnected(): boolean {
+    return this.ws?.readyState === WebSocket.OPEN;
+  }
+
+  // Public getters
+  isWebSocketConnected(): boolean {
+    return this.connectionState().status === 'connected';
+  }
+
+  getSubscriptionById(id: number): Subscription | undefined {
+    return this.subscriptions().find(sub => sub.id === id);
+  }
+
+  clearEventLog(): void {
+    this.eventLog.set([]);
+  }
+}

@@ -1,0 +1,174 @@
+<ion-header [translucent]="true">
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/tabs/events"></ion-back-button>
+    </ion-buttons>
+    <ion-title>Manage Subscriptions</ion-title>
+    <ion-button slot="end" fill="clear" size="small" [disabled]="true">
+      <ion-icon [name]="headerService.connectionIcon()"></ion-icon>
+    </ion-button>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true">
+
+  <!-- Connection Status Warning -->
+  @if (!isConnected()) {
+    <ion-card color="warning">
+      <ion-card-content>
+        <ion-text color="warning">
+          ⚠️ Not connected to WebSocket server. Please check your configuration.
+        </ion-text>
+      </ion-card-content>
+    </ion-card>
+  }
+
+  <!-- Active Subscriptions -->
+  @if (hasSubscriptions()) {
+    <ion-card>
+      <ion-card-header>
+        <ion-card-title>Active Subscriptions</ion-card-title>
+      </ion-card-header>
+      <ion-card-content>
+        <ion-list>
+          @for (subscription of subscriptions(); track subscription.id) {
+            <ion-item>
+              <ion-label>
+                <h3>{{ subscription.topic }}</h3>
+                <p>ID: {{ subscription.id }}</p>
+              </ion-label>
+              
+              <ion-chip 
+                [style.background-color]="subscription.color" 
+                color="light"
+                slot="start">
+                {{ subscription.id }}
+              </ion-chip>
+              
+              <ion-button 
+                fill="clear" 
+                color="danger"
+                slot="end"
+                (click)="confirmUnsubscribe(subscription)"
+                [disabled]="!isConnected()">
+                <ion-icon name="close"></ion-icon>
+              </ion-button>
+            </ion-item>
+          }
+        </ion-list>
+      </ion-card-content>
+    </ion-card>
+  }
+
+  <!-- Predefined Topics -->
+  <ion-card>
+    <ion-card-header>
+      <ion-card-title>Predefined Topics</ion-card-title>
+    </ion-card-header>
+    <ion-card-content>
+      @for (topic of predefinedTopics; track topic.name) {
+        <ion-item>
+          <ion-label>
+            <h3>{{ topic.name }}</h3>
+            <p>{{ topic.description }}</p>
+          </ion-label>
+          
+          @if (isPredefinedTopicSubscribed(topic.name)) {
+            <ion-chip color="success" slot="end">
+              <ion-icon name="checkmark"></ion-icon>
+              Subscribed
+            </ion-chip>
+          } @else {
+            <ion-button 
+              fill="outline" 
+              color="primary"
+              slot="end"
+              (click)="subscribeToPredefined(topic)"
+              [disabled]="!isConnected()">
+              Subscribe
+            </ion-button>
+          }
+        </ion-item>
+      }
+    </ion-card-content>
+  </ion-card>
+
+  <!-- Custom Subscription -->
+  <ion-card>
+    <ion-card-header>
+      <ion-card-title>Custom Subscription</ion-card-title>
+    </ion-card-header>
+    <ion-card-content>
+      
+      @if (!showCustomForm()) {
+        <ion-button 
+          expand="block" 
+          color="secondary"
+          (click)="toggleCustomForm()"
+          [disabled]="!isConnected()">
+          <ion-icon name="add" slot="start"></ion-icon>
+          Add Custom Topic
+        </ion-button>
+      }
+
+      @if (showCustomForm()) {
+        <form [formGroup]="customSubscriptionForm" (ngSubmit)="subscribeToCustom()">
+          
+          <ion-item>
+            <ion-label position="stacked">Topic Name *</ion-label>
+            <ion-input 
+              formControlName="topic"
+              type="text"
+              placeholder="custom_topic_name"
+            ></ion-input>
+          </ion-item>
+
+          <ion-item>
+            <ion-label position="stacked">Parameters (JSON)</ion-label>
+            <ion-textarea 
+              formControlName="params"
+              placeholder='{"key": "value"}'
+              rows="3"
+            ></ion-textarea>
+          </ion-item>
+
+          <div class="form-actions">
+            <ion-button 
+              type="submit" 
+              color="primary"
+              [disabled]="!customSubscriptionForm.valid || !isConnected()">
+              <ion-icon name="checkmark" slot="start"></ion-icon>
+              Subscribe
+            </ion-button>
+            
+            <ion-button 
+              type="button" 
+              fill="outline" 
+              color="medium"
+              (click)="toggleCustomForm()">
+              <ion-icon name="close" slot="start"></ion-icon>
+              Cancel
+            </ion-button>
+          </div>
+
+        </form>
+      }
+
+    </ion-card-content>
+  </ion-card>
+
+  <!-- Help Text -->
+  @if (!hasSubscriptions() && isConnected()) {
+    <ion-card color="light">
+      <ion-card-content>
+        <ion-text>
+          <p><strong>Getting Started:</strong></p>
+          <p>1. Select a predefined topic above to start receiving events</p>
+          <p>2. Check the Event Log tab to see incoming messages</p>
+          <p>3. Use custom subscriptions for specific use cases</p>
+        </ion-text>
+      </ion-card-content>
+    </ion-card>
+  }
+
+</ion-content>

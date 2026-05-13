@@ -1,0 +1,125 @@
+<ion-header [translucent]="true">
+  <ion-toolbar>
+    <ion-title>Location Tracking</ion-title>
+    <ion-button slot="end" fill="clear" size="small" [disabled]="true">
+      <ion-icon [name]="headerService.connectionIcon()"></ion-icon>
+    </ion-button>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true">
+
+  <!-- Permission Warning Banner -->
+  @if (permissionWarning()) {
+    <ion-card color="warning" button (click)="requestLocationPermission()">
+      <ion-card-content>
+        <ion-icon name="warning"></ion-icon>
+        {{ permissionWarning() }}
+      </ion-card-content>
+    </ion-card>
+  }
+
+  <!-- Network Status -->
+  @if (!isNetworkAvailable()) {
+    <ion-card color="medium">
+      <ion-card-content>
+        <ion-icon name="cloud-offline"></ion-icon>
+        Device is offline. GPS tracking will continue but uploads are paused.
+      </ion-card-content>
+    </ion-card>
+  }
+
+  <!-- Error Display -->
+  @if (uploadError()) {
+    <ion-card color="danger">
+      <ion-card-header>
+        <ion-card-title>
+          <ion-icon name="alert-circle"></ion-icon>
+          Error
+        </ion-card-title>
+      </ion-card-header>
+      <ion-card-content>
+        {{ uploadError() }}
+        <ion-button fill="clear" color="light" (click)="clearError()">
+          Dismiss
+        </ion-button>
+      </ion-card-content>
+    </ion-card>
+  }
+
+  <!-- Current Position -->
+  <ion-card>
+    <ion-card-header>
+      <ion-card-title>
+        <ion-icon name="location"></ion-icon>
+        Current Position
+      </ion-card-title>
+    </ion-card-header>
+    <ion-card-content>
+      <ion-text>
+        <h3>{{ coordinatesDisplay() }}</h3>
+      </ion-text>
+    </ion-card-content>
+  </ion-card>
+
+  <!-- Upload Status -->
+  <ion-card>
+    <ion-card-header>
+      <ion-card-title>Upload Status</ion-card-title>
+    </ion-card-header>
+    <ion-card-content>
+      <ion-item lines="none">
+        <ion-label>
+          <h3>Last Upload</h3>
+          <p>{{ lastUploadDisplay() }}</p>
+        </ion-label>
+        @if (isTracking() && isNetworkAvailable()) {
+          <ion-icon name="checkmark-circle" color="success" slot="end"></ion-icon>
+        }
+      </ion-item>
+    </ion-card-content>
+  </ion-card>
+
+  <!-- Upload Interval -->
+  <ion-card>
+    <ion-card-header>
+      <ion-card-title>Upload Interval</ion-card-title>
+    </ion-card-header>
+    <ion-card-content>
+      <ion-item lines="none">
+        <ion-label>
+          <h3>{{ uploadInterval() }} seconds</h3>
+        </ion-label>
+      </ion-item>
+      <ion-range
+        [min]="1"
+        [max]="30"
+        [value]="uploadInterval()"
+        [pin]="true"
+        [snaps]="true"
+        [ticks]="true"
+        (ionInput)="onIntervalChange($event)"
+      >
+        <ion-label slot="start">1s</ion-label>
+        <ion-label slot="end">30s</ion-label>
+      </ion-range>
+    </ion-card-content>
+  </ion-card>
+
+  <!-- Tracking Control -->
+  <div class="tracking-control">
+    <ion-button
+      expand="block"
+      size="large"
+      [color]="isTracking() ? 'danger' : 'success'"
+      (click)="toggleTracking()"
+      [disabled]="!hasLocationPermission() || (!isTracking() && !isNetworkAvailable())"
+    >
+      <ion-icon 
+        [name]="isTracking() ? 'pause' : 'play'" 
+        slot="start">
+      </ion-icon>
+      {{ isTracking() ? 'Stop Tracking' : 'Start Tracking' }}
+    </ion-button>
+  </div>
+</ion-content>

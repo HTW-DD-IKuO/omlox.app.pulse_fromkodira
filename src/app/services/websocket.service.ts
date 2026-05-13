@@ -113,9 +113,13 @@ export class WebSocketService {
       return;
     }
 
+    const token = this.configService.getAuthToken();
     const request: WebSocketUnsubscribeRequest = {
       event: 'unsubscribe',
-      subscription_id: subscriptionId
+      subscription_id: subscriptionId,
+      params: {
+        ...(token && { token })
+      }
     };
 
     this.sendMessage(request);

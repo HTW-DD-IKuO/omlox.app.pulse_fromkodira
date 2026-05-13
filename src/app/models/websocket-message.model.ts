@@ -11,6 +11,10 @@ export interface WebSocketSubscribeRequest {
 export interface WebSocketUnsubscribeRequest {
   event: 'unsubscribe';
   subscription_id: number;
+  params?: {
+    token?: string;
+    [key: string]: any;
+  };
 }
 
 export interface WebSocketSubscribedResponse {

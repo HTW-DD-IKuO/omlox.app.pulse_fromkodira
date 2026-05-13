@@ -1,0 +1,7 @@
+{
+  "name": "omlox-mobile-app",
+  "integrations": {
+    "capacitor": {}
+  },
+  "type": "angular"
+}

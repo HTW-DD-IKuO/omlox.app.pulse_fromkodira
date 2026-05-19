@@ -68,15 +68,17 @@
       <ion-card-title>Upload Status</ion-card-title>
     </ion-card-header>
     <ion-card-content>
-      <ion-item lines="none">
-        <ion-label>
+      <div class="upload-status">
+        <div class="upload-info">
           <h3>Last Upload</h3>
           <p>{{ lastUploadDisplay() }}</p>
-        </ion-label>
+        </div>
         @if (isTracking() && isNetworkAvailable()) {
-          <ion-icon name="checkmark-circle" color="success" slot="end"></ion-icon>
+          <div class="upload-indicator">
+            <ion-icon name="checkmark-circle" color="success"></ion-icon>
+          </div>
         }
-      </ion-item>
+      </div>
     </ion-card-content>
   </ion-card>
 

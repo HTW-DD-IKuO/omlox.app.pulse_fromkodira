@@ -10,7 +10,7 @@ import { play, pause, warning, location, checkmarkCircle, alertCircle, add, remo
   templateUrl: './tracking.page.html',
   styleUrls: ['./tracking.page.scss'],
   standalone: true,
-  imports: [IonHeader, IonToolbar, IonTitle, IonContent, IonButton, IonIcon, IonCard, IonCardHeader, IonCardTitle, IonCardContent, IonItem, IonLabel, IonText]
+  imports: [IonHeader, IonToolbar, IonTitle, IonContent, IonButton, IonIcon, IonCard, IonCardHeader, IonCardTitle, IonCardContent, IonText]
 })
 export class TrackingPage {
   readonly isTracking = computed(() => this.locationTrackingService.isTracking());

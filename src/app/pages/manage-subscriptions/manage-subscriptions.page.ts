@@ -1,11 +1,11 @@
 import { Component, signal, computed, effect } from '@angular/core';
 import { FormBuilder, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms';
-import { IonHeader, IonToolbar, IonTitle, IonButtons, IonBackButton, IonContent, IonItem, IonLabel, IonButton, IonIcon, IonCard, IonCardHeader, IonCardTitle, IonCardContent, IonInput, IonTextarea, IonText, IonToggle } from '@ionic/angular/standalone';
+import { IonHeader, IonToolbar, IonTitle, IonButtons, IonBackButton, IonContent, IonItem, IonLabel, IonButton, IonIcon, IonCard, IonCardHeader, IonCardTitle, IonCardContent, IonInput, IonTextarea, IonText, IonToggle, IonSelect, IonSelectOption } from '@ionic/angular/standalone';
 import { AlertController, ToastController } from '@ionic/angular';
 import { WebSocketService, HeaderService } from '../../services';
 import { Subscription } from '../../models';
 import { addIcons } from 'ionicons';
-import { add, close, checkmark, settings } from 'ionicons/icons';
+import { add, close, checkmark, settings, funnel } from 'ionicons/icons';
 import { filter } from 'rxjs/operators';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
@@ -13,6 +13,15 @@ interface PredefinedTopic {
   name: string;
   params?: any;
   description: string;
+  supportsFiltering?: boolean;
+}
+
+interface SubscriptionFilters {
+  crs?: 'EPSG:4326' | 'local';
+  zone_id?: string;
+  provider_id?: string;
+  accuracy?: number;
+  floor?: number;
 }
 
 @Component({
@@ -23,7 +32,7 @@ interface PredefinedTopic {
   imports: [
     IonHeader, IonToolbar, IonTitle, IonButtons, IonBackButton, IonContent, IonItem, IonLabel, IonButton, IonIcon, IonCard, 
     IonCardHeader, IonCardTitle, IonCardContent, IonInput, IonTextarea, 
-    IonText, IonToggle, ReactiveFormsModule
+    IonText, IonToggle, IonSelect, IonSelectOption, ReactiveFormsModule
   ]
 })
 export class ManageSubscriptionsPage {
@@ -31,8 +40,11 @@ export class ManageSubscriptionsPage {
   readonly connectionStatus = this.websocketService.connectionState;
   readonly showCustomForm = signal(false);
   readonly pendingSubscriptions = signal<Set<string>>(new Set());
+  readonly showFiltersFor = signal<string | null>(null);
+  readonly currentFilters = signal<SubscriptionFilters>({});
   
   readonly customSubscriptionForm: FormGroup;
+  readonly filtersForm: FormGroup;
   
   readonly isConnected = computed(() => 
     this.connectionStatus().status === 'connected'
@@ -46,12 +58,14 @@ export class ManageSubscriptionsPage {
     {
       name: 'location_updates',
       params: { crs: 'EPSG:4326' },
-      description: 'Real-time location updates from all trackables'
+      description: 'Real-time location updates from all trackables',
+      supportsFiltering: true
     },
     {
       name: 'location_updates:geojson',
       params: { crs: 'EPSG:4326' },
-      description: 'Location updates in GeoJSON format'
+      description: 'Location updates in GeoJSON format',
+      supportsFiltering: true
     },
     {
       name: 'fence_events',
@@ -78,11 +92,19 @@ export class ManageSubscriptionsPage {
     private toastController: ToastController,
     public headerService: HeaderService
   ) {
-    addIcons({ add, close, checkmark, settings });
+    addIcons({ add, close, checkmark, settings, funnel });
 
     this.customSubscriptionForm = this.formBuilder.group({
       topic: ['', [Validators.required]],
       params: ['{}']
+    });
+
+    this.filtersForm = this.formBuilder.group({
+      crs: ['EPSG:4326'],
+      zone_id: [''],
+      provider_id: [''],
+      accuracy: [''],
+      floor: ['']
     });
 
     // Listen to WebSocket messages to track subscription success/failure
@@ -126,7 +148,16 @@ export class ManageSubscriptionsPage {
     const isChecked = event.detail.checked;
     
     if (isChecked) {
-      // Subscribe
+      // Check if this topic supports filtering and show filter UI
+      if (topic.supportsFiltering && !this.isPredefinedTopicSubscribed(topic.name)) {
+        // Show filter options instead of subscribing immediately
+        this.showFiltersFor.set(topic.name);
+        this.resetFiltersForm();
+        event.target.checked = false; // Reset toggle until filters are applied
+        return;
+      }
+      
+      // Subscribe with current topic params
       if (!this.isConnected()) {
         event.target.checked = false; // Reset toggle
         this.showNotConnectedAlert();
@@ -230,6 +261,76 @@ export class ManageSubscriptionsPage {
 
   isPredefinedTopicSubscribed(topicName: string): boolean {
     return this.subscriptions().some(sub => sub.topic === topicName);
+  }
+
+  resetFiltersForm(): void {
+    this.filtersForm.reset({
+      crs: 'EPSG:4326',
+      zone_id: '',
+      provider_id: '',
+      accuracy: '',
+      floor: ''
+    });
+  }
+
+  applyFilters(): void {
+    const topicName = this.showFiltersFor();
+    if (!topicName || !this.isConnected()) {
+      this.showNotConnectedAlert();
+      return;
+    }
+
+    const topic = this.predefinedTopics.find(t => t.name === topicName);
+    if (!topic) return;
+
+    // Build params from form values
+    const formValues = this.filtersForm.value;
+    const params: any = {};
+    
+    // Add CRS (always required for location topics)
+    if (formValues.crs) {
+      params.crs = formValues.crs;
+    }
+    
+    // Add zone_id if using local coordinates
+    if (formValues.crs === 'local' && formValues.zone_id) {
+      params.zone_id = formValues.zone_id;
+    }
+    
+    // Add filtering parameters if provided
+    if (formValues.provider_id) {
+      params.provider_id = formValues.provider_id;
+    }
+    
+    if (formValues.accuracy && !isNaN(Number(formValues.accuracy))) {
+      params.accuracy = Number(formValues.accuracy);
+    }
+    
+    if (formValues.floor && !isNaN(Number(formValues.floor))) {
+      params.floor = Number(formValues.floor);
+    }
+
+    // Add to pending subscriptions
+    this.pendingSubscriptions.update(pending => new Set([...pending, topicName]));
+    
+    console.log(`Subscribing to topic: ${topicName}`, params);
+    this.websocketService.subscribe(topicName, params);
+    
+    // Set a timeout to reset toggle if no response received
+    setTimeout(() => {
+      if (this.pendingSubscriptions().has(topicName)) {
+        this.resetToggleForTopic(topicName);
+        this.showErrorToast(`Subscription to ${topicName} timed out`);
+      }
+    }, 10000);
+
+    // Hide filters UI
+    this.showFiltersFor.set(null);
+  }
+
+  cancelFilters(): void {
+    this.showFiltersFor.set(null);
+    this.resetFiltersForm();
   }
 
   private handleSubscriptionError(errorDescription: string): void {

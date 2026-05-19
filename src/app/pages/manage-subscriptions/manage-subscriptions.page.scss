@@ -27,3 +27,19 @@ ion-textarea {
   font-family: monospace;
   font-size: 0.9rem;
 }
+
+.filter-card {
+  margin: 8px 16px;
+  border-left: 4px solid var(--ion-color-primary);
+  
+  ion-card-title {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 1rem;
+  }
+  
+  ion-item {
+    --padding-start: 0;
+  }
+}

@@ -35,7 +35,12 @@
           [style.border-left]="getTopicSubscription(topic.name) ? '4px solid ' + getTopicSubscription(topic.name)!.color : 'none'"
           [style.padding-left]="getTopicSubscription(topic.name) ? '8px' : '0px'">
           <ion-label>
-            <h3>{{ topic.name }}</h3>
+            <h3>
+              {{ topic.name }}
+              @if (topic.supportsFiltering) {
+                <ion-icon name="funnel" size="small"></ion-icon>
+              }
+            </h3>
             <p>{{ topic.description }}</p>
           </ion-label>
           
@@ -47,6 +52,93 @@
             (ionChange)="toggleTopicSubscription(topic, $event)">
           </ion-toggle>
         </ion-item>
+
+        <!-- Filter Options Panel -->
+        @if (showFiltersFor() === topic.name) {
+          <ion-card class="filter-card">
+            <ion-card-header>
+              <ion-card-title>
+                <ion-icon name="funnel"></ion-icon>
+                Filter Options for {{ topic.name }}
+              </ion-card-title>
+            </ion-card-header>
+            <ion-card-content>
+              <form [formGroup]="filtersForm" (ngSubmit)="applyFilters()">
+                
+                <!-- Coordinate Reference System -->
+                <ion-item>
+                  <ion-label position="stacked">Coordinate System</ion-label>
+                  <ion-select formControlName="crs" interface="popover">
+                    <ion-select-option value="EPSG:4326">EPSG:4326 (GPS)</ion-select-option>
+                    <ion-select-option value="local">Local Coordinates</ion-select-option>
+                  </ion-select>
+                </ion-item>
+
+                <!-- Zone ID (only for local coordinates) -->
+                @if (filtersForm.get('crs')?.value === 'local') {
+                  <ion-item>
+                    <ion-label position="stacked">Zone ID</ion-label>
+                    <ion-input 
+                      formControlName="zone_id"
+                      type="text"
+                      placeholder="e.g., 358af250-ebc1-45db-a287-72d5dd7a7207">
+                    </ion-input>
+                  </ion-item>
+                }
+
+                <!-- Provider ID Filter -->
+                <ion-item>
+                  <ion-label position="stacked">Provider ID (optional)</ion-label>
+                  <ion-input 
+                    formControlName="provider_id"
+                    type="text"
+                    placeholder="e.g., 0080E12602D84BEB">
+                  </ion-input>
+                </ion-item>
+
+                <!-- Accuracy Filter -->
+                <ion-item>
+                  <ion-label position="stacked">Max Accuracy (meters, optional)</ion-label>
+                  <ion-input 
+                    formControlName="accuracy"
+                    type="number"
+                    placeholder="e.g., 2.5">
+                  </ion-input>
+                </ion-item>
+
+                <!-- Floor Filter -->
+                <ion-item>
+                  <ion-label position="stacked">Floor (optional)</ion-label>
+                  <ion-input 
+                    formControlName="floor"
+                    type="number"
+                    placeholder="e.g., 2">
+                  </ion-input>
+                </ion-item>
+
+                <div class="form-actions">
+                  <ion-button 
+                    type="submit" 
+                    color="primary"
+                    [disabled]="!isConnected()">
+                    <ion-icon name="checkmark" slot="start"></ion-icon>
+                    Subscribe with Filters
+                  </ion-button>
+                  
+                  <ion-button 
+                    type="button" 
+                    fill="outline" 
+                    color="medium"
+                    (click)="cancelFilters()">
+                    <ion-icon name="close" slot="start"></ion-icon>
+                    Cancel
+                  </ion-button>
+                </div>
+
+              </form>
+            </ion-card-content>
+          </ion-card>
+        }
       }
     </ion-card-content>
   </ion-card>

@@ -54,4 +54,8 @@
 ion-item {
   position: relative;
   --padding-start: 8px;
+
+  ion-label {
+    padding-left: 8px;
+  }
 }

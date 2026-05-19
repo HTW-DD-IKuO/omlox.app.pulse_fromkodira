@@ -45,21 +45,6 @@ export class EventsPage {
     return timestamp.toLocaleTimeString();
   }
 
-  getEventTypeColor(eventType: string): string {
-    switch (eventType) {
-      case 'message':
-        return 'primary';
-      case 'subscribed':
-        return 'success';
-      case 'unsubscribed':
-        return 'medium';
-      case 'error':
-        return 'danger';
-      default:
-        return 'secondary';
-    }
-  }
-
   getTopicDisplay(event: EventLogEntry): string {
     if (event.topic && event.subscription_id) {
       return `${event.topic} (${event.subscription_id})`;

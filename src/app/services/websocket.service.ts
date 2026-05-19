@@ -168,9 +168,6 @@ export class WebSocketService {
   }
 
   private handleMessage(message: WebSocketMessage): void {
-    this.addToEventLog(message);
-    this.messageSubject.next(message);
-
     switch (message.event) {
       case 'subscribed':
         this.addSubscription(message.topic, message.subscription_id);
@@ -182,6 +179,9 @@ export class WebSocketService {
         this.errorSubject.next(`Server error: ${message.description} (Code: ${message.code})`);
         break;
     }
+
+    this.addToEventLog(message);
+    this.messageSubject.next(message);
   }
 
   private addSubscription(topic: string, subscriptionId: number): void {

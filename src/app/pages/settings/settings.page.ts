@@ -1,11 +1,12 @@
 import { Component, signal, computed } from '@angular/core';
 import { FormBuilder, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms';
+import { firstValueFrom } from 'rxjs';
 import { IonHeader, IonToolbar, IonTitle, IonContent, IonCard, IonCardHeader, IonCardTitle, IonCardContent, IonItem, IonLabel, IonInput, IonButton, IonIcon, IonText } from '@ionic/angular/standalone';
 import { AlertController, ToastController } from '@ionic/angular';
-import { ConfigService, HeaderService } from '../../services';
+import { ConfigService, HeaderService, AuthService } from '../../services';
 import { OmloxConfig } from '../../models';
 import { addIcons } from 'ionicons';
-import { save, refresh } from 'ionicons/icons';
+import { save, refresh, flask } from 'ionicons/icons';
 
 @Component({
   selector: 'app-settings',
@@ -32,9 +33,10 @@ export class SettingsPage {
     private formBuilder: FormBuilder,
     private alertController: AlertController,
     private toastController: ToastController,
-    public headerService: HeaderService
+    public headerService: HeaderService,
+    private authService: AuthService
   ) {
-    addIcons({ save, refresh });
+    addIcons({ save, refresh, flask });
     
     this.configForm = this.createForm();
     this.loadCurrentConfig();
@@ -52,8 +54,10 @@ export class SettingsPage {
     return this.formBuilder.group({
       hubBaseUrl: ['', [Validators.required, this.urlValidator]],
       websocketUrl: ['', [Validators.required, this.urlValidator]],
-      authToken: ['', [Validators.required, Validators.minLength(10)]],
-      trackableId: ['', [Validators.required, Validators.minLength(3)]]
+      clientId: ['', [Validators.required, Validators.minLength(3)]],
+      clientSecret: ['', [Validators.required, Validators.minLength(8)]],
+      tokenEndpoint: ['', [Validators.required, this.urlValidator]],
+      locationProviderId: ['', [Validators.required, Validators.minLength(3)]]
     });
   }
 
@@ -77,7 +81,14 @@ export class SettingsPage {
       const config: OmloxConfig = this.configForm.value;
       this.configService.saveConfig(config);
       
-      await this.showSuccessToast('Configuration saved successfully');
+      // Test token validation after saving config
+      try {
+        await firstValueFrom(this.authService.getToken());
+        await this.showSuccessToast('Configuration saved and validated successfully');
+      } catch (tokenError) {
+        console.error('Token validation failed:', tokenError);
+        await this.showTokenValidationError(tokenError);
+      }
     } catch (error) {
       await this.showErrorAlert('Failed to save configuration', error);
     } finally {
@@ -89,9 +100,23 @@ export class SettingsPage {
     this.configForm.reset({
       hubBaseUrl: '',
       websocketUrl: '',
-      authToken: '',
-      trackableId: ''
+      clientId: '',
+      clientSecret: '',
+      tokenEndpoint: '',
+      locationProviderId: ''
     });
+  }
+
+  loadDemoConfiguration(): void {
+    this.configForm.patchValue({
+      hubBaseUrl: 'https://demo.coriva.io/corivahub/v2',
+      websocketUrl: 'wss://demo.coriva.io/corivahub/v2/ws/socket',
+      clientId: 'demo-hub-client',
+      clientSecret: '',
+      tokenEndpoint: 'https://demo.coriva.io/idp/realms/rtls/protocol/openid-connect/token',
+      locationProviderId: '7E49B1C9400E07D2'
+    });
+    this.formValid.set(this.configForm.valid);
   }
 
   async clearConfiguration(): Promise<void> {
@@ -146,8 +171,10 @@ export class SettingsPage {
     const displayNames: Record<string, string> = {
       hubBaseUrl: 'Hub Base URL',
       websocketUrl: 'WebSocket URL',
-      authToken: 'Auth Token',
-      trackableId: 'Trackable ID'
+      clientId: 'Client ID',
+      clientSecret: 'Client Secret',
+      tokenEndpoint: 'Token Endpoint',
+      locationProviderId: 'Location Provider ID'
     };
     return displayNames[fieldName] || fieldName;
   }
@@ -184,6 +211,35 @@ export class SettingsPage {
       header: title,
       message: typeof error === 'string' ? error : 'An unexpected error occurred',
       buttons: ['OK']
+    });
+    await alert.present();
+  }
+
+  private async showTokenValidationError(error: any): Promise<void> {
+    let message = 'Failed to authenticate with the provided credentials. Please check your settings.';
+    
+    // Provide more specific error messages based on the error
+    if (error?.status === 401 || error?.status === 403) {
+      message = 'Authentication failed. Please verify your Client ID and Client Secret are correct.';
+    } else if (error?.status === 404) {
+      message = 'Token endpoint not found. Please check your Token Endpoint URL.';
+    } else if (error?.message?.includes('network') || error?.status === 0) {
+      message = 'Network error. Please check your internet connection and Token Endpoint URL.';
+    } else if (error?.error?.error === 'invalid_client') {
+      message = 'Invalid client credentials. Please verify your Client ID and Client Secret.';
+    } else if (error?.error?.error === 'invalid_grant') {
+      message = 'Invalid grant type or credentials. Please check your authentication settings.';
+    }
+
+    const alert = await this.alertController.create({
+      header: 'Authentication Failed',
+      message,
+      buttons: [
+        {
+          text: 'OK',
+          role: 'cancel'
+        }
+      ]
     });
     await alert.present();
   }

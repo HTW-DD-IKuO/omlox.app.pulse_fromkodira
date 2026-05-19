@@ -49,19 +49,51 @@
           </ion-text>
         }
 
-        <!-- Auth Token -->
+        <!-- Client ID -->
         <ion-item>
-          <ion-label position="stacked">Authentication Token *</ion-label>
+          <ion-label position="stacked">Client ID *</ion-label>
           <ion-input 
-            formControlName="authToken"
-            type="password"
-            placeholder="Bearer token for API access"
-            [class.ion-invalid]="getFieldError('authToken')"
+            formControlName="clientId"
+            type="text"
+            placeholder="demo-hub-client"
+            [class.ion-invalid]="getFieldError('clientId')"
           ></ion-input>
         </ion-item>
-        @if (getFieldError('authToken')) {
+        @if (getFieldError('clientId')) {
           <ion-text color="danger" class="error-text">
-            {{ getFieldError('authToken') }}
+            {{ getFieldError('clientId') }}
+          </ion-text>
+        }
+
+        <!-- Client Secret -->
+        <ion-item>
+          <ion-label position="stacked">Client Secret *</ion-label>
+          <ion-input 
+            formControlName="clientSecret"
+            type="password"
+            placeholder="Your client secret"
+            [class.ion-invalid]="getFieldError('clientSecret')"
+          ></ion-input>
+        </ion-item>
+        @if (getFieldError('clientSecret')) {
+          <ion-text color="danger" class="error-text">
+            {{ getFieldError('clientSecret') }}
+          </ion-text>
+        }
+
+        <!-- Token Endpoint -->
+        <ion-item>
+          <ion-label position="stacked">Token Endpoint *</ion-label>
+          <ion-input 
+            formControlName="tokenEndpoint"
+            type="url"
+            placeholder="https://your-hub-host/idp/realms/rtls/protocol/openid-connect/token"
+            [class.ion-invalid]="getFieldError('tokenEndpoint')"
+          ></ion-input>
+        </ion-item>
+        @if (getFieldError('tokenEndpoint')) {
+          <ion-text color="danger" class="error-text">
+            {{ getFieldError('tokenEndpoint') }}
           </ion-text>
         }
 
@@ -75,19 +107,19 @@
       </ion-card-header>
       <ion-card-content>
 
-        <!-- Trackable ID -->
+        <!-- Location Provider ID -->
         <ion-item>
-          <ion-label position="stacked">Trackable ID *</ion-label>
+          <ion-label position="stacked">Location Provider ID *</ion-label>
           <ion-input 
-            formControlName="trackableId"
+            formControlName="locationProviderId"
             type="text"
-            placeholder="unique-device-id"
-            [class.ion-invalid]="getFieldError('trackableId')"
+            placeholder="7E49B1C9400E07D2"
+            [class.ion-invalid]="getFieldError('locationProviderId')"
           ></ion-input>
         </ion-item>
-        @if (getFieldError('trackableId')) {
+        @if (getFieldError('locationProviderId')) {
           <ion-text color="danger" class="error-text">
-            {{ getFieldError('trackableId') }}
+            {{ getFieldError('locationProviderId') }}
           </ion-text>
         }
 
@@ -105,6 +137,17 @@
       >
         <ion-icon name="save" slot="start"></ion-icon>
         {{ isSaving() ? 'Saving...' : 'Save Configuration' }}
+      </ion-button>
+
+      <ion-button 
+        expand="block" 
+        fill="outline" 
+        color="tertiary"
+        type="button"
+        (click)="loadDemoConfiguration()"
+      >
+        <ion-icon name="flask" slot="start"></ion-icon>
+        Load Demo Config
       </ion-button>
 
       <ion-button 

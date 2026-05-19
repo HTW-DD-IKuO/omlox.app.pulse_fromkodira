@@ -1,5 +1,6 @@
 import { Injectable, signal } from '@angular/core';
 import { OmloxConfig } from '../models';
+import { AuthService } from './auth.service';
 
 @Injectable({
   providedIn: 'root'
@@ -11,7 +12,7 @@ export class ConfigService {
   readonly config = signal<OmloxConfig | null>(null);
   readonly isConfigured = signal(false);
 
-  constructor() {
+  constructor(private authService: AuthService) {
     this.loadConfig();
   }
 
@@ -33,6 +34,13 @@ export class ConfigService {
       localStorage.setItem(this.STORAGE_KEY, JSON.stringify(config));
       this.config.set(config);
       this.isConfigured.set(this.validateConfig(config));
+      
+      // Save credentials to auth service
+      this.authService.saveCredentials({
+        client_id: config.clientId,
+        client_secret: config.clientSecret,
+        token_endpoint: config.tokenEndpoint
+      });
     } catch (error) {
       console.error('Error saving config to localStorage:', error);
       throw new Error('Failed to save configuration');
@@ -52,6 +60,7 @@ export class ConfigService {
       localStorage.removeItem(this.STORAGE_KEY);
       this.config.set(null);
       this.isConfigured.set(false);
+      this.authService.clearCredentials();
     } catch (error) {
       console.error('Error clearing config from localStorage:', error);
     }
@@ -61,8 +70,10 @@ export class ConfigService {
     return !!(
       config.hubBaseUrl?.trim() &&
       config.websocketUrl?.trim() &&
-      config.authToken?.trim() &&
-      config.trackableId?.trim()
+      config.clientId?.trim() &&
+      config.clientSecret?.trim() &&
+      config.tokenEndpoint?.trim() &&
+      config.locationProviderId?.trim()
     );
   }
 
@@ -71,14 +82,13 @@ export class ConfigService {
     return config?.websocketUrl || null;
   }
 
-  getAuthToken(): string | null {
-    const config = this.config();
-    return config?.authToken || null;
+  getAuthService(): AuthService {
+    return this.authService;
   }
 
-  getTrackableId(): string | null {
+  getLocationProviderId(): string | null {
     const config = this.config();
-    return config?.trackableId || null;
+    return config?.locationProviderId || null;
   }
 
   getHubBaseUrl(): string | null {

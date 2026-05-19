@@ -1,4 +1,6 @@
+export * from './auth.service';
 export * from './config.service';
+export * from './omlox-config.service';
 export * from './websocket.service';
 export * from './gps.service';
 export * from './omlox-rest.service';

@@ -1,6 +1,8 @@
 export interface OmloxConfig {
   hubBaseUrl: string;
   websocketUrl: string;
-  authToken: string;
-  trackableId: string;
+  clientId: string;
+  clientSecret: string;
+  tokenEndpoint: string;
+  locationProviderId: string;
 }

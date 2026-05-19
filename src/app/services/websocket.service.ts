@@ -10,6 +10,7 @@ import {
   ConnectionStatus
 } from '../models';
 import { ConfigService } from './config.service';
+import { AuthService } from './auth.service';
 
 @Injectable({
   providedIn: 'root'
@@ -46,7 +47,7 @@ export class WebSocketService {
   ];
   private colorIndex = 0;
 
-  constructor(private configService: ConfigService) {
+  constructor(private configService: ConfigService, private authService: AuthService) {
     // Auto-connect when config is available
     effect(() => {
       if (this.configService.isConfigured()) {
@@ -94,17 +95,22 @@ export class WebSocketService {
       return;
     }
 
-    const token = this.configService.getAuthToken();
-    const request: WebSocketSubscribeRequest = {
-      event: 'subscribe',
-      topic,
-      params: {
-        ...params,
-        ...(token && { token })
+    this.authService.getToken().subscribe({
+      next: (token) => {
+        const request: WebSocketSubscribeRequest = {
+          event: 'subscribe',
+          topic,
+          params: {
+            ...params,
+            token
+          }
+        };
+        this.sendMessage(request);
+      },
+      error: (error) => {
+        this.errorSubject.next(`Authentication failed: ${error.message}`);
       }
-    };
-
-    this.sendMessage(request);
+    });
   }
 
   unsubscribe(subscriptionId: number): void {
@@ -113,16 +119,21 @@ export class WebSocketService {
       return;
     }
 
-    const token = this.configService.getAuthToken();
-    const request: WebSocketUnsubscribeRequest = {
-      event: 'unsubscribe',
-      subscription_id: subscriptionId,
-      params: {
-        ...(token && { token })
+    this.authService.getToken().subscribe({
+      next: (token) => {
+        const request: WebSocketUnsubscribeRequest = {
+          event: 'unsubscribe',
+          subscription_id: subscriptionId,
+          params: {
+            token
+          }
+        };
+        this.sendMessage(request);
+      },
+      error: (error) => {
+        this.errorSubject.next(`Authentication failed: ${error.message}`);
       }
-    };
-
-    this.sendMessage(request);
+    });
   }
 
   private setupWebSocketHandlers(): void {

@@ -34,18 +34,23 @@
       @for (event of eventLog(); track event.id) {
         <ion-item button (click)="viewEventDetail(event)">
           <ion-label>
-            <div class="event-header">
-              <ion-chip size="small">
-                {{ event.event }}
-              </ion-chip>
-              <ion-text color="medium" class="timestamp">
-                {{ formatTimestamp(event.timestamp) }}
-              </ion-text>
+            <div class="event-entry">
+              <div class="topic-time-row">
+                <div class="topic">
+                  @if (event.topic) {
+                    topic/{{ getTopicDisplay(event) }}
+                  } @else {
+                    topic/unknown
+                  }
+                </div>
+                <div class="timestamp">
+                  {{ formatTimestamp24h(event.timestamp) }}
+                </div>
+              </div>
+              <div class="event-row">
+                event/{{ event.event }}
+              </div>
             </div>
-            
-            @if (event.topic) {
-              <h3>{{ getTopicDisplay(event) }}</h3>
-            }
             
             @if (event.color) {
               <div 

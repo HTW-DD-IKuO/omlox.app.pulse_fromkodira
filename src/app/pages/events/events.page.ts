@@ -1,6 +1,6 @@
 import { Component, computed } from '@angular/core';
 import { Router } from '@angular/router';
-import { IonHeader, IonToolbar, IonTitle, IonContent, IonList, IonItem, IonLabel, IonButton, IonIcon, IonChip, IonText, IonFab, IonFabButton } from '@ionic/angular/standalone';
+import { IonHeader, IonToolbar, IonTitle, IonContent, IonList, IonItem, IonLabel, IonButton, IonIcon, IonText, IonFab, IonFabButton } from '@ionic/angular/standalone';
 import { WebSocketService, HeaderService } from '../../services';
 import { EventLogEntry } from '../../models';
 import { addIcons } from 'ionicons';
@@ -11,7 +11,7 @@ import { list, settings, refresh, trash } from 'ionicons/icons';
   templateUrl: './events.page.html',
   styleUrls: ['./events.page.scss'],
   standalone: true,
-  imports: [IonHeader, IonToolbar, IonTitle, IonContent, IonList, IonItem, IonLabel, IonButton, IonIcon, IonChip, IonText, IonFab, IonFabButton]
+  imports: [IonHeader, IonToolbar, IonTitle, IonContent, IonList, IonItem, IonLabel, IonButton, IonIcon, IonText, IonFab, IonFabButton]
 })
 export class EventsPage {
   readonly eventLog = this.websocketService.eventLog;
@@ -45,10 +45,16 @@ export class EventsPage {
     return timestamp.toLocaleTimeString();
   }
 
+  formatTimestamp24h(timestamp: Date): string {
+    return timestamp.toLocaleTimeString('en-GB', { 
+      hour12: false, 
+      hour: '2-digit', 
+      minute: '2-digit', 
+      second: '2-digit' 
+    });
+  }
+
   getTopicDisplay(event: EventLogEntry): string {
-    if (event.topic && event.subscription_id) {
-      return `${event.topic} (${event.subscription_id})`;
-    }
-    return event.topic || 'No topic';
+    return event.topic || 'unknown';
   }
 }

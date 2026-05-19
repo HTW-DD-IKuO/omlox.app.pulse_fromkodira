@@ -31,15 +31,35 @@
   max-width: 300px;
 }
 
-.event-header {
+.event-entry {
+  width: 100%;
+}
+
+.topic-time-row {
   display: flex;
-  align-items: center;
   justify-content: space-between;
-  margin-bottom: 8px;
+  align-items: center;
+  margin-bottom: 4px;
+}
+
+.topic {
+  font-size: 1rem;
+  font-weight: 500;
+  color: var(--ion-color-dark);
+  flex: 1;
 }
 
 .timestamp {
-  font-size: 0.8rem;
+  font-size: 1rem;
+  font-weight: 500;
+  color: var(--ion-color-dark);
+  text-align: right;
+}
+
+.event-row {
+  font-size: 0.85rem;
+  color: var(--ion-color-medium);
+  font-weight: normal;
 }
 
 .color-indicator {

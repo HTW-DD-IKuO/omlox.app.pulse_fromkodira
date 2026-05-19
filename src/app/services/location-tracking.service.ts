@@ -98,11 +98,14 @@ export class LocationTrackingService {
       }
     });
 
-    // Also upload immediately when starting
+    // Try to upload immediately when starting, but don't show errors if position not available yet
     this.uploadCurrentPosition().subscribe({
+      next: () => {
+        console.log('Initial upload successful');
+      },
       error: (error) => {
-        console.error('Initial upload error:', error);
-        this.uploadError.set(error.message || 'Initial upload failed');
+        // Don't set upload error for initial upload failures - GPS might just need time to get a fix
+        console.log('Initial upload skipped:', error.message);
       }
     });
   }

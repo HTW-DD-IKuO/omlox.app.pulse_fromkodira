@@ -20,7 +20,7 @@ import {
   IonSegmentButton,
   IonText,
 } from '@ionic/angular/standalone'
-import { EventLogEntry } from '../../models'
+import { EventLogEntry, hasTopicProperty, hasSubscriptionIdProperty } from '../../models'
 import { HeaderService } from '../../services'
 import { addIcons } from 'ionicons'
 import { arrowBack, copy } from 'ionicons/icons'
@@ -119,4 +119,8 @@ export class EventDetailPage {
         return 'secondary'
     }
   }
+
+  // Re-export type guards for template use
+  hasTopicProperty = hasTopicProperty
+  hasSubscriptionIdProperty = hasSubscriptionIdProperty
 }

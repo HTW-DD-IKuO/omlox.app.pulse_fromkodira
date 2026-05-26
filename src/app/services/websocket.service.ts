@@ -219,14 +219,78 @@ export class WebSocketService {
       (sub) => 'subscription_id' in message && sub.id === message.subscription_id,
     )
 
-    const entry: EventLogEntry = {
+    const baseEntry = {
       id: `${Date.now()}_${Math.random()}`,
       timestamp: new Date(),
-      event: message.event,
-      topic: 'topic' in message ? message.topic : undefined,
-      subscription_id: 'subscription_id' in message ? message.subscription_id : undefined,
-      rawMessage: message,
       color: subscription?.color,
+    }
+
+    let entry: EventLogEntry
+
+    switch (message.event) {
+      case 'subscribe':
+        entry = {
+          ...baseEntry,
+          event: 'subscribe',
+          topic: message.topic,
+          params: message.params,
+          rawMessage: message,
+        }
+        break
+
+      case 'subscribed':
+        entry = {
+          ...baseEntry,
+          event: 'subscribed',
+          topic: message.topic,
+          subscription_id: message.subscription_id,
+          rawMessage: message,
+        }
+        break
+
+      case 'unsubscribe':
+        entry = {
+          ...baseEntry,
+          event: 'unsubscribe',
+          subscription_id: message.subscription_id,
+          rawMessage: message,
+        }
+        break
+
+      case 'unsubscribed':
+        entry = {
+          ...baseEntry,
+          event: 'unsubscribed',
+          topic: message.topic,
+          subscription_id: message.subscription_id,
+          rawMessage: message,
+        }
+        break
+
+      case 'message':
+        entry = {
+          ...baseEntry,
+          event: 'message',
+          topic: message.topic,
+          subscription_id: message.subscription_id,
+          payload: message.payload,
+          rawMessage: message,
+        }
+        break
+
+      case 'error':
+        entry = {
+          ...baseEntry,
+          event: 'error',
+          description: message.description,
+          code: message.code,
+          rawMessage: message,
+        }
+        break
+
+      default:
+        // This should never happen with proper typing, but fallback for safety
+        return
     }
 
     this.eventLog.update((log) => [entry, ...log].slice(0, 500)) // Keep last 500 events

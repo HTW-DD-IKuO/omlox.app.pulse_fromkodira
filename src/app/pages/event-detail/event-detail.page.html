@@ -51,14 +51,14 @@
         </ion-label>
       </ion-item>
 
-      @if (eventData.topic) {
+      @if (hasTopicProperty(eventData)) {
       <ion-item lines="none">
         <ion-label>
           <h3>Topic</h3>
           <p>{{ eventData.topic }}</p>
         </ion-label>
       </ion-item>
-      } @if (eventData.subscription_id) {
+      } @if (hasSubscriptionIdProperty(eventData)) {
       <ion-item lines="none">
         <ion-label>
           <h3>Subscription ID</h3>

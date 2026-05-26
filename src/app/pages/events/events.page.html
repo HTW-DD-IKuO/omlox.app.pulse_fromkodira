@@ -40,16 +40,14 @@
         <div class="event-entry">
           @if (isErrorEvent(event)) {
           <div class="topic-time-row">
-            <div class="topic">
-              Error code: {{ getErrorCode(event) }}
-            </div>
+            <div class="topic">Error code: {{ getErrorCode(event) }}</div>
             <div class="timestamp">{{ formatTimestamp24h(event.timestamp) }}</div>
           </div>
           <div class="event-row">{{ getErrorDescription(event) }}</div>
           } @else {
           <div class="topic-time-row">
             <div class="topic">
-              @if (event.topic) { topic/{{ getTopicDisplay(event) }} } @else { topic/unknown }
+              @if (hasTopicProperty(event)) { topic/{{ event.topic }} } @else { topic/unknown }
             </div>
             <div class="timestamp">{{ formatTimestamp24h(event.timestamp) }}</div>
           </div>

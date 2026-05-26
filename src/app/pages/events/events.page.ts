@@ -15,7 +15,7 @@ import {
   IonFabButton,
 } from '@ionic/angular/standalone'
 import { WebSocketService, HeaderService } from '../../services'
-import { EventLogEntry } from '../../models'
+import { EventLogEntry, isErrorEvent, hasTopicProperty } from '../../models'
 import { addIcons } from 'ionicons'
 import { list, settings, refresh, trash } from 'ionicons/icons'
 
@@ -105,28 +105,24 @@ export class EventsPage {
     })
   }
 
-  getTopicDisplay(event: EventLogEntry): string {
-    return event.topic || 'unknown'
-  }
-
   isNewEvent(eventId: string): boolean {
     return this.newEventIds().has(eventId)
   }
 
-  isErrorEvent(event: EventLogEntry): boolean {
-    return event.event === 'error'
-  }
+  // Re-export type guards for template use
+  isErrorEvent = isErrorEvent
+  hasTopicProperty = hasTopicProperty
 
   getErrorCode(event: EventLogEntry): number | null {
-    if (this.isErrorEvent(event) && 'code' in event.rawMessage) {
-      return (event.rawMessage as any).code
+    if (this.isErrorEvent(event)) {
+      return event.code
     }
     return null
   }
 
   getErrorDescription(event: EventLogEntry): string | null {
-    if (this.isErrorEvent(event) && 'description' in event.rawMessage) {
-      return (event.rawMessage as any).description
+    if (this.isErrorEvent(event)) {
+      return event.description
     }
     return null
   }

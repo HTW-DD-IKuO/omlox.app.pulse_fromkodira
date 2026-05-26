@@ -49,7 +49,7 @@ export class TrackingPage {
   readonly secondsSinceLastUpload = computed(() => this.locationTrackingService.secondsSinceLastUpload())
 
   // Predefined interval values in seconds
-  readonly intervalValues = [1, 5, 10, 30, 60, 300] // 1s, 5s, 10s, 30s, 1min, 5min
+  readonly intervalValues = [2, 5, 10, 30, 60, 300] // 1s, 5s, 10s, 30s, 1min, 5min
 
   readonly shouldStartWithSettings = computed(() => !this.configService.isConfigured())
 

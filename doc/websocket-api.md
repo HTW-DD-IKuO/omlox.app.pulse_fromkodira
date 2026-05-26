@@ -6,12 +6,12 @@
   * Unsubscribing
   * Message Structure
   * Topics
-  * location_updates
-  * location_updates:geojson
-  * fence_events
-  * fence_events:geojson
-  * trackable_motions
-  * collision_events
+    * location_updates
+    * location_updates:geojson
+    * fence_events
+    * fence_events:geojson
+    * trackable_motions
+    * collision_events
   * Error Handling
   * Sending Location Updates via WebSocket
   * Authorization
@@ -83,10 +83,10 @@ Example python code snippet
 
 The structure of the subscription request looks as follows:
 
-Name | Type | Description  
----|---|---  
-event | string | `subscribe`  
-topic | string | Name of the topic like `location_updates` or `fence_events`  
+Name   | Type   | Description  
+-------|--------|-------------
+event  | string | `subscribe`  
+topic  | string | Name of the topic like `location_updates` or `fence_events`  
 params | object | An optional object containing key-value pairs of parameters. Parameters usually match their REST API counterparts  
   
 Example subscribe request to the location_updates topic
@@ -124,11 +124,11 @@ automatically removing all associated subscriptions.
 
 The format of the subscription acknowledgment is as follows:
 
-Name | Type | Description  
----|---|---  
-event | string | On success: `subscribed`  
-topic | string | Name of the topic  
-subscription_id | int | Topic subscription id  
+Name            | Type   | Description  
+----------------|--------|----------------------------
+event           | string | On success: `subscribed`  
+topic           | string | Name of the topic  
+subscription_id | int    | Topic subscription id  
   
 Example server response for a successful subscription request
 
@@ -148,10 +148,10 @@ server.
 
 The structure for an unsubscribe request is as follows:
 
-Name | Type | Description  
----|---|---  
-event | string | `unsubscribe`  
-subscription_id | int | Topic subscription id to unsubscribe from  
+Name            | Type   | Description  
+----------------|--------|------------
+event           | string | `unsubscribe`  
+subscription_id | int    | Topic subscription id to unsubscribe from  
   
 Example unsubscribe object
 
@@ -169,11 +169,11 @@ Upon successful unsubscription, the server sends back a response containing an
 
 The structure of the unsubscribe event is as follows:
 
-Name | Type | Description  
----|---|---  
-event | string | On success `unsubscribed`  
-topic | string | Name of the topic  
-subscription_id | int | Topic subscription id from which the application was successfully unsubscribed  
+Name            | Type   | Description  
+----------------|--------|----------------------------
+event           | string | On success `unsubscribed`  
+topic           | string | Name of the topic  
+subscription_id | int    | Topic subscription id from which the application was successfully unsubscribed  
   
 Example unsubscribe server response
 
@@ -190,13 +190,13 @@ Example unsubscribe server response
 Communication between the client and server utilizes a wrapper object
 structured as follows:
 
-Name | Type | Description  
----|---|---  
-topic | string | Topic name  
-subscription_id | int | The identifier of the current subscription.  
-event | string | Can be any of `message`, `subscribe`, `subscribed`, `unsubscribe`, `unsubscribed`  
-payload | array | A list of data objects depending on the specific topic. See details above.  
-params | object | An optional object composed of key-value pairs representing parameters, which typically correspond to those used in the REST API.  
+Name            | Type   | Description  
+----------------|--------|-------------
+topic           | string | Topic name  
+subscription_id | int    | The identifier of the current subscription.  
+event           | string | Can be any of `message`, `subscribe`, `subscribed`, `unsubscribe`, `unsubscribed`  
+payload         | array  | A list of data objects depending on the specific topic. See details above.  
+params          | object | An optional object composed of key-value pairs representing parameters, which typically correspond to those used in the REST API.  
   
 ## Topics
 
@@ -270,13 +270,13 @@ the 'params' section of a subscription request.
     }
 ```
 
-Key | Description | Type | Example  
----|---|---|---  
+Key         | Description | Type | Example  
+------------|-------------|------|--------
 provider_id | Filter events matching the given provider ID | String | `{"provider_id": "0080E12602D84BEB"}`  
-accuracy | Filter events where the location’s accuracy is better (less) than or equal to the value provided | String / Number | `{"accuracy": 2.25}`  
-floor | Filter events where the location’s floor matches the provided value | String / Number | `{"floor": 5}`  
-crs | Project location data to the given crs (local or EPSG:4326). Notice: `local` requires a valid `zone_id`. See also [REST API](https://portal.coriva.io/coriva-hub/main/2025.1/API-Examples.html#_local_coordinates). | String | `{"crs": "local"}`  
-zone_id | The zone_id used for calculating the local coordinates, if `crs` is set to `local`. | String | `{"zone_id": "358af250-ebc1-45db-a287-72d5dd7a7207"}`  
+accuracy    | Filter events where the location's accuracy is better (less) than or equal to the value provided | String / Number | `{"accuracy": 2.25}`  
+floor       | Filter events where the location's floor matches the provided value | String / Number | `{"floor": 5}`  
+crs         | Project location data to the given crs (local or EPSG:4326). Notice: `local` requires a valid `zone_id`. See also [REST API](https://portal.coriva.io/coriva-hub/main/2025.1/API-Examples.html#_local_coordinates). | String | `{"crs": "local"}`  
+zone_id     | The zone_id used for calculating the local coordinates, if `crs` is set to `local`. | String | `{"zone_id": "358af250-ebc1-45db-a287-72d5dd7a7207"}`  
   
 ### location_updates:geojson
 
@@ -591,11 +591,11 @@ the wrapper object for this topic contains omlox CollisionEvent objects.
 In case of an error, the server sends a json object with event type error and
 the following data structure:
 
-Name | Type | Description  
----|---|---  
-event | string | Will be `error` for an error object  
+Name        | Type   | Description  
+------------|--------|-------------
+event       | string | Will be `error` for an error object  
 description | string | A human-readable error message  
-code | int | Error code  
+code        | int    | Error code  
   
 **Invalid Subscription Request**
  
@@ -621,13 +621,13 @@ which is useful for implementing error handling and displaying messages within
 the application.
 
 Error Code | Description  
----|---  
-10000 | The given type for the event property is unknown.  
-10001 | The topic name is unknown.  
-10002 | The subscription request failed.  
-10003 | The unsubscribe request failed.  
-10004 | The client is not authorized for this request.  
-10005 | The payload contains invalid data.  
+-----------|-------------
+10000      | The given type for the event property is unknown.  
+10001      | The topic name is unknown.  
+10002      | The subscription request failed.  
+10003      | The unsubscribe request failed.  
+10004      | The client is not authorized for this request.  
+10005      | The payload contains invalid data.  
   
 ## Sending Location Updates via WebSocket
 
@@ -640,11 +640,11 @@ location data to `location_updates` topic subscribers.
 
 The structure required for messages sent to the server is as follows:
 
-Name | Type | Description  
----|---|---  
-event | string | `message`  
-topic | string | `location_updates`  
-payload | array | An array of omlox entities specific to the topic  
+Name    | Type   | Description  
+--------|--------|-------------
+event   | string | `message`  
+topic   | string | `location_updates`  
+payload | array  | An array of omlox entities specific to the topic  
   
 Example messages for the location_updates topic
 

@@ -1,9 +1,9 @@
-import type { CapacitorConfig } from '@capacitor/cli';
+import type { CapacitorConfig } from '@capacitor/cli'
 
 const config: CapacitorConfig = {
   appId: 'io.omlox.mobile',
   appName: 'omlox-mobile-app',
-  webDir: 'www'
-};
+  webDir: 'www',
+}
 
-export default config;
+export default config

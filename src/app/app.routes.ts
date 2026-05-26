@@ -1,4 +1,4 @@
-import { Routes } from '@angular/router';
+import { Routes } from '@angular/router'
 
 export const routes: Routes = [
   {
@@ -7,12 +7,11 @@ export const routes: Routes = [
   },
   {
     path: 'subscriptions',
-    loadComponent: () => 
+    loadComponent: () =>
       import('./pages/manage-subscriptions/manage-subscriptions.page').then((m) => m.ManageSubscriptionsPage),
   },
   {
     path: 'event-detail',
-    loadComponent: () =>
-      import('./pages/event-detail/event-detail.page').then((m) => m.EventDetailPage),
+    loadComponent: () => import('./pages/event-detail/event-detail.page').then((m) => m.EventDetailPage),
   },
-];
+]

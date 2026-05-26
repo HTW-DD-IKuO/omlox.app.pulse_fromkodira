@@ -1,47 +1,47 @@
-import { Injectable, signal } from '@angular/core';
-import { Network } from '@capacitor/network';
-import { NetworkStatus } from '../models';
+import { Injectable, signal } from '@angular/core'
+import { Network } from '@capacitor/network'
+import { NetworkStatus } from '../models'
 
 @Injectable({
-  providedIn: 'root'
+  providedIn: 'root',
 })
 export class NetworkService {
   readonly networkStatus = signal<NetworkStatus>({
     connected: true,
-    connectionType: 'unknown'
-  });
+    connectionType: 'unknown',
+  })
 
   constructor() {
-    this.initializeNetworkListener();
+    this.initializeNetworkListener()
   }
 
   private async initializeNetworkListener(): Promise<void> {
     // Get current network status
-    const status = await Network.getStatus();
-    this.updateNetworkStatus(status);
+    const status = await Network.getStatus()
+    this.updateNetworkStatus(status)
 
     // Listen for network changes
-    Network.addListener('networkStatusChange', status => {
-      this.updateNetworkStatus(status);
-    });
+    Network.addListener('networkStatusChange', (status) => {
+      this.updateNetworkStatus(status)
+    })
   }
 
   private updateNetworkStatus(status: any): void {
     this.networkStatus.set({
       connected: status.connected,
-      connectionType: status.connectionType
-    });
+      connectionType: status.connectionType,
+    })
   }
 
   isOnline(): boolean {
-    return this.networkStatus().connected;
+    return this.networkStatus().connected
   }
 
   isOffline(): boolean {
-    return !this.networkStatus().connected;
+    return !this.networkStatus().connected
   }
 
   getConnectionType(): string {
-    return this.networkStatus().connectionType;
+    return this.networkStatus().connectionType
   }
 }

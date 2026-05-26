@@ -1,5 +1,5 @@
-import { Routes } from '@angular/router';
-import { TabsPage } from './tabs.page';
+import { Routes } from '@angular/router'
+import { TabsPage } from './tabs.page'
 
 export const routes: Routes = [
   {
@@ -8,18 +8,15 @@ export const routes: Routes = [
     children: [
       {
         path: 'tracking',
-        loadComponent: () =>
-          import('../pages/tracking/tracking.page').then((m) => m.TrackingPage),
+        loadComponent: () => import('../pages/tracking/tracking.page').then((m) => m.TrackingPage),
       },
       {
         path: 'events',
-        loadComponent: () =>
-          import('../pages/events/events.page').then((m) => m.EventsPage),
+        loadComponent: () => import('../pages/events/events.page').then((m) => m.EventsPage),
       },
       {
         path: 'settings',
-        loadComponent: () =>
-          import('../pages/settings/settings.page').then((m) => m.SettingsPage),
+        loadComponent: () => import('../pages/settings/settings.page').then((m) => m.SettingsPage),
       },
       {
         path: '',
@@ -33,4 +30,4 @@ export const routes: Routes = [
     redirectTo: '/tabs/settings',
     pathMatch: 'full',
   },
-];
+]

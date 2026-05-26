@@ -1,11 +1,29 @@
-import { Component, signal } from '@angular/core';
-import { Router } from '@angular/router';
-import { Location } from '@angular/common';
-import { IonHeader, IonToolbar, IonTitle, IonButtons, IonBackButton, IonContent, IonCard, IonCardHeader, IonCardTitle, IonCardContent, IonItem, IonLabel, IonButton, IonIcon, IonSegment, IonSegmentButton, IonText } from '@ionic/angular/standalone';
-import { EventLogEntry } from '../../models';
-import { HeaderService } from '../../services';
-import { addIcons } from 'ionicons';
-import { arrowBack, copy } from 'ionicons/icons';
+import { Component, signal } from '@angular/core'
+import { Router } from '@angular/router'
+import { Location } from '@angular/common'
+import {
+  IonHeader,
+  IonToolbar,
+  IonTitle,
+  IonButtons,
+  IonBackButton,
+  IonContent,
+  IonCard,
+  IonCardHeader,
+  IonCardTitle,
+  IonCardContent,
+  IonItem,
+  IonLabel,
+  IonButton,
+  IonIcon,
+  IonSegment,
+  IonSegmentButton,
+  IonText,
+} from '@ionic/angular/standalone'
+import { EventLogEntry } from '../../models'
+import { HeaderService } from '../../services'
+import { addIcons } from 'ionicons'
+import { arrowBack, copy } from 'ionicons/icons'
 
 @Component({
   selector: 'app-event-detail',
@@ -13,77 +31,92 @@ import { arrowBack, copy } from 'ionicons/icons';
   styleUrls: ['./event-detail.page.scss'],
   standalone: true,
   imports: [
-    IonHeader, IonToolbar, IonTitle, IonButtons, IonBackButton, IonContent, IonCard, IonCardHeader, IonCardTitle, IonCardContent, 
-    IonItem, IonLabel, IonButton, IonIcon, IonSegment, IonSegmentButton, IonText
-  ]
+    IonHeader,
+    IonToolbar,
+    IonTitle,
+    IonButtons,
+    IonBackButton,
+    IonContent,
+    IonCard,
+    IonCardHeader,
+    IonCardTitle,
+    IonCardContent,
+    IonItem,
+    IonLabel,
+    IonButton,
+    IonIcon,
+    IonSegment,
+    IonSegmentButton,
+    IonText,
+  ],
 })
 export class EventDetailPage {
-  readonly event = signal<EventLogEntry | null>(null);
-  readonly viewMode = signal<'structured' | 'raw'>('structured');
+  readonly event = signal<EventLogEntry | null>(null)
+  readonly viewMode = signal<'structured' | 'raw'>('structured')
 
   constructor(
     private router: Router,
     private location: Location,
-    public headerService: HeaderService
+    public headerService: HeaderService,
   ) {
-    addIcons({ arrowBack, copy });
-    
+    addIcons({ arrowBack, copy })
+
     // Get event from router state
-    const navigation = this.router.getCurrentNavigation();
+    const navigation = this.router.getCurrentNavigation()
     if (navigation?.extras?.state?.['event']) {
-      this.event.set(navigation.extras.state['event'] as EventLogEntry);
+      this.event.set(navigation.extras.state['event'] as EventLogEntry)
     }
-    
+
     // If no event data, navigate back
     if (!this.event()) {
-      this.goBack();
+      this.goBack()
     }
   }
 
   goBack(): void {
-    this.location.back();
+    this.location.back()
   }
 
   switchView(event: any): void {
-    const mode = event.detail.value as 'structured' | 'raw';
-    this.viewMode.set(mode);
+    const mode = event.detail.value as 'structured' | 'raw'
+    this.viewMode.set(mode)
   }
 
   async copyToClipboard(): Promise<void> {
-    const event = this.event();
-    if (!event) return;
+    const event = this.event()
+    if (!event) return
 
     try {
-      const text = JSON.stringify(event.rawMessage, null, 2);
-      await navigator.clipboard.writeText(text);
-      
+      const text = JSON.stringify(event.rawMessage, null, 2)
+      await navigator.clipboard.writeText(text)
+
       // Could show a toast here
-      console.log('Copied to clipboard');
+      console.log('Copied to clipboard')
     } catch (error) {
-      console.error('Failed to copy to clipboard:', error);
+      console.error('Failed to copy to clipboard:', error)
     }
   }
 
   formatTimestamp(timestamp: Date): string {
-    return timestamp.toLocaleString();
+    return timestamp.toLocaleString()
   }
 
   formatJson(obj: any): string {
-    return JSON.stringify(obj, null, 2);
+    return JSON.stringify(obj, null, 2)
   }
 
   getEventTypeColor(eventType: string): string {
     switch (eventType) {
       case 'message':
-        return 'primary';
+        return 'primary'
       case 'subscribed':
-        return 'success';
+        return 'success'
       case 'unsubscribed':
-        return 'medium';
+        return 'medium'
       case 'error':
-        return 'danger';
+        return 'danger'
       default:
-        return 'secondary';
+        return 'secondary'
     }
   }
 }

@@ -1,9 +1,9 @@
-import { Component, effect } from '@angular/core';
-import { Router } from '@angular/router';
-import { IonTabs, IonTabBar, IonTabButton, IonIcon, IonLabel } from '@ionic/angular/standalone';
-import { ConfigService } from '../services';
-import { addIcons } from 'ionicons';
-import { location, list, settings } from 'ionicons/icons';
+import { Component, effect } from '@angular/core'
+import { Router } from '@angular/router'
+import { IonTabs, IonTabBar, IonTabButton, IonIcon, IonLabel } from '@ionic/angular/standalone'
+import { ConfigService } from '../services'
+import { addIcons } from 'ionicons'
+import { location, list, settings } from 'ionicons/icons'
 
 @Component({
   selector: 'app-tabs',
@@ -13,19 +13,17 @@ import { location, list, settings } from 'ionicons/icons';
   imports: [IonTabs, IonTabBar, IonTabButton, IonIcon, IonLabel],
 })
 export class TabsPage {
-
   constructor(
     private configService: ConfigService,
-    private router: Router
+    private router: Router,
   ) {
-    addIcons({ location, list, settings });
+    addIcons({ location, list, settings })
 
     // Start with settings tab if not configured
     effect(() => {
       if (!this.configService.isConfigured()) {
-        this.router.navigate(['/tabs/settings']);
+        this.router.navigate(['/tabs/settings'])
       }
-    });
+    })
   }
-
 }

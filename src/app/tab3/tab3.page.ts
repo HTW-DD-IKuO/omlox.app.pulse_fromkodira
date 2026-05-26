@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component } from '@angular/core'
 
 @Component({
   selector: 'app-tab3',
@@ -7,7 +7,5 @@ import { Component } from '@angular/core';
   standalone: false,
 })
 export class Tab3Page {
-
   constructor() {}
-
 }

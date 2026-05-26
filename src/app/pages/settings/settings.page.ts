@@ -1,12 +1,27 @@
-import { Component, signal, computed } from '@angular/core';
-import { FormBuilder, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms';
-import { firstValueFrom } from 'rxjs';
-import { IonHeader, IonToolbar, IonTitle, IonContent, IonCard, IonCardHeader, IonCardTitle, IonCardContent, IonItem, IonLabel, IonInput, IonButton, IonIcon, IonText } from '@ionic/angular/standalone';
-import { AlertController, ToastController } from '@ionic/angular';
-import { ConfigService, HeaderService, AuthService } from '../../services';
-import { OmloxConfig } from '../../models';
-import { addIcons } from 'ionicons';
-import { save, refresh, flask } from 'ionicons/icons';
+import { Component, signal, computed } from '@angular/core'
+import { FormBuilder, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms'
+import { firstValueFrom } from 'rxjs'
+import {
+  IonHeader,
+  IonToolbar,
+  IonTitle,
+  IonContent,
+  IonCard,
+  IonCardHeader,
+  IonCardTitle,
+  IonCardContent,
+  IonItem,
+  IonLabel,
+  IonInput,
+  IonButton,
+  IonIcon,
+  IonText,
+} from '@ionic/angular/standalone'
+import { AlertController, ToastController } from '@ionic/angular'
+import { ConfigService, HeaderService, AuthService } from '../../services'
+import { OmloxConfig } from '../../models'
+import { addIcons } from 'ionicons'
+import { save, refresh, flask } from 'ionicons/icons'
 
 @Component({
   selector: 'app-settings',
@@ -14,19 +29,30 @@ import { save, refresh, flask } from 'ionicons/icons';
   styleUrls: ['./settings.page.scss'],
   standalone: true,
   imports: [
-    IonHeader, IonToolbar, IonTitle, IonContent, IonCard, IonCardHeader, IonCardTitle, IonCardContent, 
-    IonItem, IonLabel, IonInput, IonButton, IonIcon, IonText, ReactiveFormsModule
-  ]
+    IonHeader,
+    IonToolbar,
+    IonTitle,
+    IonContent,
+    IonCard,
+    IonCardHeader,
+    IonCardTitle,
+    IonCardContent,
+    IonItem,
+    IonLabel,
+    IonInput,
+    IonButton,
+    IonIcon,
+    IonText,
+    ReactiveFormsModule,
+  ],
 })
 export class SettingsPage {
-  readonly configForm: FormGroup;
-  readonly isConfigured = this.configService.isConfigured;
-  readonly isSaving = signal(false);
-  readonly formValid = signal(false);
+  readonly configForm: FormGroup
+  readonly isConfigured = this.configService.isConfigured
+  readonly isSaving = signal(false)
+  readonly formValid = signal(false)
 
-  readonly canSave = computed(() => 
-    this.formValid() && !this.isSaving()
-  );
+  readonly canSave = computed(() => this.formValid() && !this.isSaving())
 
   constructor(
     private configService: ConfigService,
@@ -34,20 +60,20 @@ export class SettingsPage {
     private alertController: AlertController,
     private toastController: ToastController,
     public headerService: HeaderService,
-    private authService: AuthService
+    private authService: AuthService,
   ) {
-    addIcons({ save, refresh, flask });
-    
-    this.configForm = this.createForm();
-    this.loadCurrentConfig();
-    
+    addIcons({ save, refresh, flask })
+
+    this.configForm = this.createForm()
+    this.loadCurrentConfig()
+
     // Subscribe to form validity changes
-    this.configForm.statusChanges.subscribe(status => {
-      this.formValid.set(status === 'VALID');
-    });
-    
+    this.configForm.statusChanges.subscribe((status) => {
+      this.formValid.set(status === 'VALID')
+    })
+
     // Set initial validity
-    this.formValid.set(this.configForm.valid);
+    this.formValid.set(this.configForm.valid)
   }
 
   private createForm(): FormGroup {
@@ -57,42 +83,42 @@ export class SettingsPage {
       clientId: ['', [Validators.required, Validators.minLength(3)]],
       clientSecret: ['', [Validators.required, Validators.minLength(8)]],
       tokenEndpoint: ['', [Validators.required, this.urlValidator]],
-      locationProviderId: ['', [Validators.required, Validators.minLength(3)]]
-    });
+      locationProviderId: ['', [Validators.required, Validators.minLength(3)]],
+    })
   }
 
   private loadCurrentConfig(): void {
-    const currentConfig = this.configService.config();
+    const currentConfig = this.configService.config()
     if (currentConfig) {
-      this.configForm.patchValue(currentConfig);
-      this.formValid.set(this.configForm.valid);
+      this.configForm.patchValue(currentConfig)
+      this.formValid.set(this.configForm.valid)
     }
   }
 
   async saveConfig(): Promise<void> {
     if (!this.configForm.valid) {
-      await this.showInvalidFormAlert();
-      return;
+      await this.showInvalidFormAlert()
+      return
     }
 
-    this.isSaving.set(true);
+    this.isSaving.set(true)
 
     try {
-      const config: OmloxConfig = this.configForm.value;
-      this.configService.saveConfig(config);
-      
+      const config: OmloxConfig = this.configForm.value
+      this.configService.saveConfig(config)
+
       // Test token validation after saving config
       try {
-        await firstValueFrom(this.authService.getToken());
-        await this.showSuccessToast('Configuration saved and validated successfully');
+        await firstValueFrom(this.authService.getToken())
+        await this.showSuccessToast('Configuration saved and validated successfully')
       } catch (tokenError) {
-        console.error('Token validation failed:', tokenError);
-        await this.showTokenValidationError(tokenError);
+        console.error('Token validation failed:', tokenError)
+        await this.showTokenValidationError(tokenError)
       }
     } catch (error) {
-      await this.showErrorAlert('Failed to save configuration', error);
+      await this.showErrorAlert('Failed to save configuration', error)
     } finally {
-      this.isSaving.set(false);
+      this.isSaving.set(false)
     }
   }
 
@@ -103,8 +129,8 @@ export class SettingsPage {
       clientId: '',
       clientSecret: '',
       tokenEndpoint: '',
-      locationProviderId: ''
-    });
+      locationProviderId: '',
+    })
   }
 
   loadDemoConfiguration(): void {
@@ -114,57 +140,58 @@ export class SettingsPage {
       clientId: 'demo-hub-client',
       clientSecret: '',
       tokenEndpoint: 'https://demo.coriva.io/idp/realms/rtls/protocol/openid-connect/token',
-      locationProviderId: '7E49B1C9400E07D2'
-    });
-    this.formValid.set(this.configForm.valid);
+      locationProviderId: '7E49B1C9400E07D2',
+    })
+    this.formValid.set(this.configForm.valid)
   }
 
   async clearConfiguration(): Promise<void> {
     const alert = await this.alertController.create({
       header: 'Clear Configuration',
-      message: 'Are you sure you want to clear all configuration? This will disconnect any active connections.',
+      message:
+        'Are you sure you want to clear all configuration? This will disconnect any active connections.',
       buttons: [
         {
           text: 'Cancel',
-          role: 'cancel'
+          role: 'cancel',
         },
         {
           text: 'Clear',
           role: 'destructive',
           handler: () => {
-            this.configService.clearConfig();
-            this.resetToDefaults();
-          }
-        }
-      ]
-    });
+            this.configService.clearConfig()
+            this.resetToDefaults()
+          },
+        },
+      ],
+    })
 
-    await alert.present();
+    await alert.present()
   }
 
   getFieldError(fieldName: string): string | null {
-    const field = this.configForm.get(fieldName);
+    const field = this.configForm.get(fieldName)
     if (!field || !field.errors || !field.touched) {
-      return null;
+      return null
     }
 
     if (field.errors['required']) {
-      return `${this.getFieldDisplayName(fieldName)} is required`;
+      return `${this.getFieldDisplayName(fieldName)} is required`
     }
     if (field.errors['minlength']) {
-      return `${this.getFieldDisplayName(fieldName)} is too short`;
+      return `${this.getFieldDisplayName(fieldName)} is too short`
     }
     if (field.errors['min']) {
-      return `${this.getFieldDisplayName(fieldName)} must be at least ${field.errors['min'].min}`;
+      return `${this.getFieldDisplayName(fieldName)} must be at least ${field.errors['min'].min}`
     }
     if (field.errors['max']) {
-      return `${this.getFieldDisplayName(fieldName)} must be at most ${field.errors['max'].max}`;
+      return `${this.getFieldDisplayName(fieldName)} must be at most ${field.errors['max'].max}`
     }
     if (field.errors['invalidUrl']) {
-      return `${this.getFieldDisplayName(fieldName)} must be a valid URL`;
+      return `${this.getFieldDisplayName(fieldName)} must be a valid URL`
     }
 
-    return 'Invalid value';
+    return 'Invalid value'
   }
 
   private getFieldDisplayName(fieldName: string): string {
@@ -174,61 +201,61 @@ export class SettingsPage {
       clientId: 'Client ID',
       clientSecret: 'Client Secret',
       tokenEndpoint: 'Token Endpoint',
-      locationProviderId: 'Location Provider ID'
-    };
-    return displayNames[fieldName] || fieldName;
+      locationProviderId: 'Location Provider ID',
+    }
+    return displayNames[fieldName] || fieldName
   }
 
   private urlValidator(control: any) {
     if (!control.value) {
-      return null;
+      return null
     }
-    
+
     try {
-      new URL(control.value);
-      return null;
+      new URL(control.value)
+      return null
     } catch {
-      return { invalidUrl: true };
+      return { invalidUrl: true }
     }
   }
 
   private async showSuccessToast(message: string): Promise<void> {
     // Check if tab bar exists (only on main tab pages)
-    const tabBarExists = document.getElementById('main-tab-bar');
-    
+    const tabBarExists = document.getElementById('main-tab-bar')
+
     const toast = await this.toastController.create({
       message,
       duration: 3000,
       color: 'success',
       position: 'bottom',
-      ...(tabBarExists && { positionAnchor: 'main-tab-bar' })
-    });
-    await toast.present();
+      ...(tabBarExists && { positionAnchor: 'main-tab-bar' }),
+    })
+    await toast.present()
   }
 
   private async showErrorAlert(title: string, error: any): Promise<void> {
     const alert = await this.alertController.create({
       header: title,
       message: typeof error === 'string' ? error : 'An unexpected error occurred',
-      buttons: ['OK']
-    });
-    await alert.present();
+      buttons: ['OK'],
+    })
+    await alert.present()
   }
 
   private async showTokenValidationError(error: any): Promise<void> {
-    let message = 'Failed to authenticate with the provided credentials. Please check your settings.';
-    
+    let message = 'Failed to authenticate with the provided credentials. Please check your settings.'
+
     // Provide more specific error messages based on the error
     if (error?.status === 401 || error?.status === 403) {
-      message = 'Authentication failed. Please verify your Client ID and Client Secret are correct.';
+      message = 'Authentication failed. Please verify your Client ID and Client Secret are correct.'
     } else if (error?.status === 404) {
-      message = 'Token endpoint not found. Please check your Token Endpoint URL.';
+      message = 'Token endpoint not found. Please check your Token Endpoint URL.'
     } else if (error?.message?.includes('network') || error?.status === 0) {
-      message = 'Network error. Please check your internet connection and Token Endpoint URL.';
+      message = 'Network error. Please check your internet connection and Token Endpoint URL.'
     } else if (error?.error?.error === 'invalid_client') {
-      message = 'Invalid client credentials. Please verify your Client ID and Client Secret.';
+      message = 'Invalid client credentials. Please verify your Client ID and Client Secret.'
     } else if (error?.error?.error === 'invalid_grant') {
-      message = 'Invalid grant type or credentials. Please check your authentication settings.';
+      message = 'Invalid grant type or credentials. Please check your authentication settings.'
     }
 
     const alert = await this.alertController.create({
@@ -237,19 +264,19 @@ export class SettingsPage {
       buttons: [
         {
           text: 'OK',
-          role: 'cancel'
-        }
-      ]
-    });
-    await alert.present();
+          role: 'cancel',
+        },
+      ],
+    })
+    await alert.present()
   }
 
   private async showInvalidFormAlert(): Promise<void> {
     const alert = await this.alertController.create({
       header: 'Invalid Configuration',
       message: 'Please correct the errors in the form before saving.',
-      buttons: ['OK']
-    });
-    await alert.present();
+      buttons: ['OK'],
+    })
+    await alert.present()
   }
 }

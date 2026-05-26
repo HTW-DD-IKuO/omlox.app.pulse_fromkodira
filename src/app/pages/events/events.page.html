@@ -16,57 +16,44 @@
   </div>
 
   @if (!hasEvents()) {
-    <div class="empty-state">
-      <ion-icon name="list" size="large" color="medium"></ion-icon>
-      <ion-text>
-        <h3>No events yet</h3>
-        <p>WebSocket events will appear here once you connect and subscribe to topics.</p>
-      </ion-text>
-      <ion-button (click)="navigateToSubscriptions()" color="primary">
-        <ion-icon name="settings" slot="start"></ion-icon>
-        Manage Subscriptions
-      </ion-button>
-    </div>
-  }
-
-  @if (hasEvents()) {
-    <ion-list>
-      @for (event of eventLog(); track event.id) {
-        <ion-item button (click)="viewEventDetail(event)">
-          <ion-label>
-            <div class="event-entry">
-              <div class="topic-time-row">
-                <div class="topic">
-                  @if (event.topic) {
-                    topic/{{ getTopicDisplay(event) }}
-                  } @else {
-                    topic/unknown
-                  }
-                </div>
-                <div class="timestamp">
-                  {{ formatTimestamp24h(event.timestamp) }}
-                </div>
-              </div>
-              <div class="event-row">
-                event/{{ event.event }}
-              </div>
+  <div class="empty-state">
+    <ion-icon name="list" size="large" color="medium"></ion-icon>
+    <ion-text>
+      <h3>No events yet</h3>
+      <p>WebSocket events will appear here once you connect and subscribe to topics.</p>
+    </ion-text>
+    <ion-button (click)="navigateToSubscriptions()" color="primary">
+      <ion-icon name="settings" slot="start"></ion-icon>
+      Manage Subscriptions
+    </ion-button>
+  </div>
+  } @if (hasEvents()) {
+  <ion-list>
+    @for (event of eventLog(); track event.id) {
+    <ion-item button (click)="viewEventDetail(event)">
+      <ion-label>
+        <div class="event-entry">
+          <div class="topic-time-row">
+            <div class="topic">
+              @if (event.topic) { topic/{{ getTopicDisplay(event) }} } @else { topic/unknown }
             </div>
-            
-            @if (event.color) {
-              <div 
-                class="color-indicator" 
-                [style.background-color]="event.color">
-              </div>
-            }
-          </ion-label>
-        </ion-item>
-      }
-    </ion-list>
+            <div class="timestamp">{{ formatTimestamp24h(event.timestamp) }}</div>
+          </div>
+          <div class="event-row">event/{{ event.event }}</div>
+        </div>
 
-    <ion-fab vertical="bottom" horizontal="end" slot="fixed">
-      <ion-fab-button color="danger" (click)="clearEventLog()">
-        <ion-icon name="trash"></ion-icon>
-      </ion-fab-button>
-    </ion-fab>
+        @if (event.color) {
+        <div class="color-indicator" [style.background-color]="event.color"></div>
+        }
+      </ion-label>
+    </ion-item>
+    }
+  </ion-list>
+
+  <ion-fab vertical="bottom" horizontal="end" slot="fixed">
+    <ion-fab-button color="danger" (click)="clearEventLog()">
+      <ion-icon name="trash"></ion-icon>
+    </ion-fab-button>
+  </ion-fab>
   }
 </ion-content>

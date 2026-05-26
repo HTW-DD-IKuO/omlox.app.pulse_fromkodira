@@ -8,7 +8,6 @@
 </ion-header>
 
 <ion-content [fullscreen]="true">
-
   <form [formGroup]="configForm" (ngSubmit)="saveConfig()">
     <!-- omlox Hub Configuration -->
     <ion-card>
@@ -16,87 +15,70 @@
         <ion-card-title>omlox Hub Configuration</ion-card-title>
       </ion-card-header>
       <ion-card-content>
-        
         <!-- Hub Base URL -->
         <ion-item>
           <ion-label position="stacked">Hub Base URL *</ion-label>
-          <ion-input 
+          <ion-input
             formControlName="hubBaseUrl"
             type="url"
             placeholder="https://your-hub-host"
-            [class.ion-invalid]="getFieldError('hubBaseUrl')"
-          ></ion-input>
+            [class.ion-invalid]="getFieldError('hubBaseUrl')"></ion-input>
         </ion-item>
         @if (getFieldError('hubBaseUrl')) {
-          <ion-text color="danger" class="error-text">
-            {{ getFieldError('hubBaseUrl') }}
-          </ion-text>
+        <ion-text color="danger" class="error-text"> {{ getFieldError('hubBaseUrl') }} </ion-text>
         }
 
         <!-- WebSocket URL -->
         <ion-item>
           <ion-label position="stacked">WebSocket URL *</ion-label>
-          <ion-input 
+          <ion-input
             formControlName="websocketUrl"
             type="url"
             placeholder="wss://your-hub-host/corivahub/v2/ws/socket"
-            [class.ion-invalid]="getFieldError('websocketUrl')"
-          ></ion-input>
+            [class.ion-invalid]="getFieldError('websocketUrl')"></ion-input>
         </ion-item>
         @if (getFieldError('websocketUrl')) {
-          <ion-text color="danger" class="error-text">
-            {{ getFieldError('websocketUrl') }}
-          </ion-text>
+        <ion-text color="danger" class="error-text"> {{ getFieldError('websocketUrl') }} </ion-text>
         }
 
         <!-- Client ID -->
         <ion-item>
           <ion-label position="stacked">Client ID *</ion-label>
-          <ion-input 
+          <ion-input
             formControlName="clientId"
             type="text"
             placeholder="demo-hub-client"
-            [class.ion-invalid]="getFieldError('clientId')"
-          ></ion-input>
+            [class.ion-invalid]="getFieldError('clientId')"></ion-input>
         </ion-item>
         @if (getFieldError('clientId')) {
-          <ion-text color="danger" class="error-text">
-            {{ getFieldError('clientId') }}
-          </ion-text>
+        <ion-text color="danger" class="error-text"> {{ getFieldError('clientId') }} </ion-text>
         }
 
         <!-- Client Secret -->
         <ion-item>
           <ion-label position="stacked">Client Secret *</ion-label>
-          <ion-input 
+          <ion-input
             formControlName="clientSecret"
             type="password"
             placeholder="Your client secret"
-            [class.ion-invalid]="getFieldError('clientSecret')"
-          ></ion-input>
+            [class.ion-invalid]="getFieldError('clientSecret')"></ion-input>
         </ion-item>
         @if (getFieldError('clientSecret')) {
-          <ion-text color="danger" class="error-text">
-            {{ getFieldError('clientSecret') }}
-          </ion-text>
+        <ion-text color="danger" class="error-text"> {{ getFieldError('clientSecret') }} </ion-text>
         }
 
         <!-- Token Endpoint -->
         <ion-item>
           <ion-label position="stacked">Token Endpoint *</ion-label>
-          <ion-input 
+          <ion-input
             formControlName="tokenEndpoint"
             type="url"
             placeholder="https://your-hub-host/idp/realms/rtls/protocol/openid-connect/token"
-            [class.ion-invalid]="getFieldError('tokenEndpoint')"
-          ></ion-input>
+            [class.ion-invalid]="getFieldError('tokenEndpoint')"></ion-input>
         </ion-item>
         @if (getFieldError('tokenEndpoint')) {
-          <ion-text color="danger" class="error-text">
-            {{ getFieldError('tokenEndpoint') }}
-          </ion-text>
+        <ion-text color="danger" class="error-text"> {{ getFieldError('tokenEndpoint') }} </ion-text>
         }
-
       </ion-card-content>
     </ion-card>
 
@@ -106,93 +88,63 @@
         <ion-card-title>Tracking Configuration</ion-card-title>
       </ion-card-header>
       <ion-card-content>
-
         <!-- Location Provider ID -->
         <ion-item>
           <ion-label position="stacked">Location Provider ID *</ion-label>
-          <ion-input 
+          <ion-input
             formControlName="locationProviderId"
             type="text"
             placeholder="7E49B1C9400E07D2"
-            [class.ion-invalid]="getFieldError('locationProviderId')"
-          ></ion-input>
+            [class.ion-invalid]="getFieldError('locationProviderId')"></ion-input>
         </ion-item>
         @if (getFieldError('locationProviderId')) {
-          <ion-text color="danger" class="error-text">
-            {{ getFieldError('locationProviderId') }}
-          </ion-text>
+        <ion-text color="danger" class="error-text"> {{ getFieldError('locationProviderId') }} </ion-text>
         }
-
-
       </ion-card-content>
     </ion-card>
 
     <!-- Action Buttons -->
     <div class="action-buttons">
-      <ion-button 
-        expand="block" 
-        type="submit" 
-        color="primary"
-        [disabled]="!canSave()"
-      >
+      <ion-button expand="block" type="submit" color="primary" [disabled]="!canSave()">
         <ion-icon name="save" slot="start"></ion-icon>
         {{ isSaving() ? 'Saving...' : 'Save Configuration' }}
       </ion-button>
 
-      <ion-button 
-        expand="block" 
-        fill="outline" 
+      <ion-button
+        expand="block"
+        fill="outline"
         color="tertiary"
         type="button"
-        (click)="loadDemoConfiguration()"
-      >
+        (click)="loadDemoConfiguration()">
         <ion-icon name="flask" slot="start"></ion-icon>
         Load Demo Config
       </ion-button>
 
-      <ion-button 
-        expand="block" 
-        fill="outline" 
-        color="medium"
-        type="button"
-        (click)="resetToDefaults()"
-      >
+      <ion-button expand="block" fill="outline" color="medium" type="button" (click)="resetToDefaults()">
         <ion-icon name="refresh" slot="start"></ion-icon>
         Reset Form
       </ion-button>
 
       @if (isConfigured()) {
-        <ion-button 
-          expand="block" 
-          fill="outline" 
-          color="danger"
-          type="button"
-          (click)="clearConfiguration()"
-        >
-          Clear Configuration
-        </ion-button>
+      <ion-button expand="block" fill="outline" color="danger" type="button" (click)="clearConfiguration()">
+        Clear Configuration
+      </ion-button>
       }
     </div>
-
   </form>
 
   <!-- Configuration Status -->
   @if (isConfigured()) {
-    <ion-card color="success">
-      <ion-card-content>
-        <ion-text color="light">
-          ✓ Configuration is complete and valid
-        </ion-text>
-      </ion-card-content>
-    </ion-card>
+  <ion-card color="success">
+    <ion-card-content>
+      <ion-text color="light"> ✓ Configuration is complete and valid </ion-text>
+    </ion-card-content>
+  </ion-card>
   } @else {
-    <ion-card color="warning">
-      <ion-card-content>
-        <ion-text color="dark">
-          ⚠️ Configuration is incomplete. Please fill in all required fields.
-        </ion-text>
-      </ion-card-content>
-    </ion-card>
+  <ion-card color="warning">
+    <ion-card-content>
+      <ion-text color="dark"> ⚠️ Configuration is incomplete. Please fill in all required fields. </ion-text>
+    </ion-card-content>
+  </ion-card>
   }
-
 </ion-content>

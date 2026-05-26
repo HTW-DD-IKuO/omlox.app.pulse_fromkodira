@@ -1,15 +1,17 @@
 {
   "name": "omlox-mobile-app",
-  "version": "0.0.1",
-  "author": "Ionic Framework",
-  "homepage": "https://ionicframework.com/",
+  "version": "1.0.0",
+  "author": "Kodira GmbH",
+  "homepage": "https://www.kodira.de",
   "scripts": {
     "ng": "ng",
-    "start": "ng serve",
+    "serve": "ng serve",
     "build": "ng build",
     "watch": "ng build --watch --configuration development",
     "test": "ng test",
-    "lint": "ng lint"
+    "lint": "ng lint",
+    "format": "prettier -w \"**/*.{css,html,ts,js}\"",
+    "build:ios": "npx ionic cap sync ios -c development"
   },
   "private": true,
   "dependencies": {
@@ -64,7 +66,8 @@
     "karma-coverage": "~2.2.0",
     "karma-jasmine": "~5.1.0",
     "karma-jasmine-html-reporter": "~2.1.0",
+    "prettier": "^3.8.3",
     "typescript": "~5.9.0"
   },
-  "description": "An Ionic project"
+  "description": "Mobile app to connect to an OMLOX hub, send location and receive events."
 }

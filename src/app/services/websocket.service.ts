@@ -22,6 +22,7 @@ export class WebSocketService {
   private readonly MAX_RECONNECT_ATTEMPTS = 5
   private readonly RECONNECT_INTERVAL = 5000 // 5 seconds
   private subscriptionCounter = 1
+  private pendingSubscriptions = new Map<string, any>()
 
   // Signals for reactive state
   readonly connectionState = signal<ConnectionState>({
@@ -105,6 +106,9 @@ export class WebSocketService {
       return
     }
 
+    // Store the original params (without token) for later use
+    this.pendingSubscriptions.set(topic, params)
+
     this.authService.getToken().subscribe({
       next: (token) => {
         const request: WebSocketSubscribeRequest = {
@@ -119,6 +123,7 @@ export class WebSocketService {
       },
       error: (error) => {
         this.errorSubject.next(`Authentication failed: ${error.message}`)
+        this.pendingSubscriptions.delete(topic)
       },
     })
   }
@@ -196,12 +201,18 @@ export class WebSocketService {
 
   private addSubscription(topic: string, subscriptionId: number): void {
     const color = this.getNextColor()
+    const params = this.pendingSubscriptions.get(topic)
+
     const subscription: Subscription = {
       id: subscriptionId,
       topic,
+      params,
       color,
       active: true,
     }
+
+    // Clean up the pending subscription
+    this.pendingSubscriptions.delete(topic)
 
     this.subscriptions.update((subs) => [...subs, subscription])
   }
@@ -212,6 +223,7 @@ export class WebSocketService {
 
   private clearSubscriptions(): void {
     this.subscriptions.set([])
+    this.pendingSubscriptions.clear()
   }
 
   private addToEventLog(message: WebSocketMessage): void {

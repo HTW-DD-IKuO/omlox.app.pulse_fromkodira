@@ -112,4 +112,22 @@ export class EventsPage {
   isNewEvent(eventId: string): boolean {
     return this.newEventIds().has(eventId)
   }
+
+  isErrorEvent(event: EventLogEntry): boolean {
+    return event.event === 'error'
+  }
+
+  getErrorCode(event: EventLogEntry): number | null {
+    if (this.isErrorEvent(event) && 'code' in event.rawMessage) {
+      return (event.rawMessage as any).code
+    }
+    return null
+  }
+
+  getErrorDescription(event: EventLogEntry): string | null {
+    if (this.isErrorEvent(event) && 'description' in event.rawMessage) {
+      return (event.rawMessage as any).description
+    }
+    return null
+  }
 }

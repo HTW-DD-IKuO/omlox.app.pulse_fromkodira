@@ -34,9 +34,19 @@
       button
       (click)="viewEventDetail(event)"
       [class.event-item-new]="isNewEvent(event.id)"
+      [class.event-item-error]="isErrorEvent(event)"
       class="event-item">
       <ion-label>
         <div class="event-entry">
+          @if (isErrorEvent(event)) {
+          <div class="topic-time-row">
+            <div class="topic">
+              Error code: {{ getErrorCode(event) }}
+            </div>
+            <div class="timestamp">{{ formatTimestamp24h(event.timestamp) }}</div>
+          </div>
+          <div class="event-row">{{ getErrorDescription(event) }}</div>
+          } @else {
           <div class="topic-time-row">
             <div class="topic">
               @if (event.topic) { topic/{{ getTopicDisplay(event) }} } @else { topic/unknown }
@@ -44,9 +54,12 @@
             <div class="timestamp">{{ formatTimestamp24h(event.timestamp) }}</div>
           </div>
           <div class="event-row">event/{{ event.event }}</div>
+          }
         </div>
 
-        @if (event.color) {
+        @if (isErrorEvent(event)) {
+        <div class="error-indicator"></div>
+        } @else if (event.color) {
         <div class="color-indicator" [style.background-color]="event.color"></div>
         }
       </ion-label>

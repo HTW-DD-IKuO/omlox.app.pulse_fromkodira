@@ -98,3 +98,27 @@ ion-item {
 .event-item {
   transition: transform 0.3s ease;
 }
+
+.event-item-error {
+  --background: rgba(255, 0, 0, 0.1);
+  
+  .color-indicator {
+    display: none;
+  }
+  
+  .error-indicator {
+    width: 4px;
+    height: 100%;
+    position: absolute;
+    left: 0;
+    top: 0;
+    background-color: #ff0000;
+    border-radius: 0 2px 2px 0;
+  }
+  
+  .event-row {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+}

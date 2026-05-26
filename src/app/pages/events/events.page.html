@@ -30,7 +30,11 @@
   } @if (hasEvents()) {
   <ion-list>
     @for (event of eventLog(); track event.id) {
-    <ion-item button (click)="viewEventDetail(event)">
+    <ion-item
+      button
+      (click)="viewEventDetail(event)"
+      [class.event-item-new]="isNewEvent(event.id)"
+      class="event-item">
       <ion-label>
         <div class="event-entry">
           <div class="topic-time-row">

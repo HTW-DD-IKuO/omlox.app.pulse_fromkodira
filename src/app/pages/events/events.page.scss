@@ -79,3 +79,22 @@ ion-item {
     padding-left: 8px;
   }
 }
+
+@keyframes slideInFromRight {
+  0% {
+    transform: translateX(100%);
+    opacity: 0;
+  }
+  100% {
+    transform: translateX(0);
+    opacity: 1;
+  }
+}
+
+.event-item-new {
+  animation: slideInFromRight 0.5s ease-out;
+}
+
+.event-item {
+  transition: transform 0.3s ease;
+}

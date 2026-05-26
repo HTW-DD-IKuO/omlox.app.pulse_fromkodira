@@ -1,4 +1,4 @@
-import { Component, computed } from '@angular/core'
+import { Component, computed, signal, effect } from '@angular/core'
 import { Router } from '@angular/router'
 import {
   IonHeader,
@@ -45,12 +45,37 @@ export class EventsPage {
 
   readonly hasEvents = computed(() => this.eventLog().length > 0)
 
+  private newEventIds = signal<Set<string>>(new Set())
+  private previousEventCount = signal(0)
+
   constructor(
     private websocketService: WebSocketService,
     private router: Router,
     public headerService: HeaderService,
   ) {
     addIcons({ list, settings, refresh, trash })
+
+    effect(() => {
+      const currentEvents = this.eventLog()
+      const currentCount = currentEvents.length
+      const prevCount = this.previousEventCount()
+
+      if (currentCount > prevCount && currentCount > 0) {
+        const newEvents = currentEvents.slice(0, currentCount - prevCount)
+        const newIds = new Set(this.newEventIds())
+
+        newEvents.forEach((event) => newIds.add(event.id))
+        this.newEventIds.set(newIds)
+
+        setTimeout(() => {
+          const updatedIds = new Set(this.newEventIds())
+          newEvents.forEach((event) => updatedIds.delete(event.id))
+          this.newEventIds.set(updatedIds)
+        }, 500)
+      }
+
+      this.previousEventCount.set(currentCount)
+    })
   }
 
   navigateToSubscriptions(): void {
@@ -82,5 +107,9 @@ export class EventsPage {
 
   getTopicDisplay(event: EventLogEntry): string {
     return event.topic || 'unknown'
+  }
+
+  isNewEvent(eventId: string): boolean {
+    return this.newEventIds().has(eventId)
   }
 }

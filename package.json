@@ -34,7 +34,7 @@
     "@capacitor/preferences": "^8.0.1",
     "@capacitor/status-bar": "8.0.2",
     "@ionic/angular": "^8.0.0",
-    "@kodira/omlox-client-typescript-angular": "^0.2.0",
+    "@kodira/omlox-client-typescript-angular": "^0.2.4",
     "ionicons": "^7.0.0",
     "rxjs": "~7.8.0",
     "tslib": "^2.3.0",

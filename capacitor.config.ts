@@ -5,9 +5,10 @@ const config: CapacitorConfig = {
   appName: 'OMLOX Mobile',
   webDir: 'www',
   plugins: {
-    // Workaround CORS issues with https://demo.coriva.io
+    // Use the plugin together with `capacitor-http-backend.service.ts` to
+    // workaround CORS issues with https://demo.coriva.io
     CapacitorHttp: {
-      enabled: true,
+      enabled: false,
     },
   },
 }

@@ -1,10 +1,13 @@
 import { bootstrapApplication } from '@angular/platform-browser'
 import { RouteReuseStrategy, provideRouter, withPreloading, PreloadAllModules } from '@angular/router'
 import { IonicRouteStrategy, provideIonicAngular } from '@ionic/angular/standalone'
-import { provideHttpClient } from '@angular/common/http'
+import { HttpBackend, provideHttpClient } from '@angular/common/http'
+import { provideOmloxClient } from '@kodira/omlox-client-typescript-angular'
 
 import { routes } from './app/app.routes'
 import { AppComponent } from './app/app.component'
+import { Capacitor } from '@capacitor/core'
+import { CapacitorHttpBackend } from './app/services/capacitor-http-backend.service'
 
 bootstrapApplication(AppComponent, {
   providers: [
@@ -12,5 +15,10 @@ bootstrapApplication(AppComponent, {
     provideIonicAngular(),
     provideRouter(routes, withPreloading(PreloadAllModules)),
     provideHttpClient(),
+    provideOmloxClient({
+      baseUrl: 'https://demo.coriva.io/corivahub/v2', // Default URL, will be updated dynamically
+    }),
+    // Replace default backend with Capacitor Native HTTP only when on native iOS/Android
+    Capacitor.isNativePlatform() ? { provide: HttpBackend, useClass: CapacitorHttpBackend } : [],
   ],
 }).catch((err) => console.log(err))

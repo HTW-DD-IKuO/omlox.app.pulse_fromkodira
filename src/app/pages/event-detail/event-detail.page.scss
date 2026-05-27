@@ -11,7 +11,8 @@
   background: var(--ion-color-light);
 }
 
-.json-content, .json-preview {
+.json-content,
+.json-preview {
   font-family: 'Courier New', monospace;
   font-size: 0.8rem;
   line-height: 1.4;
@@ -62,4 +63,128 @@ ion-card {
 ion-item {
   --padding-start: 0;
   --padding-end: 0;
+}
+
+// Structured fields styling
+.structured-field {
+  --inner-padding-end: 8px;
+}
+
+// Make sure that long text does not flow into copy-icon
+.structured-field ion-label {
+  padding-right: 20px;
+}
+
+.structured-field ion-label h3 {
+  color: var(--ion-color-medium);
+  font-size: 0.875rem;
+  font-weight: 500;
+  margin: 0 0 4px 0;
+}
+
+.structured-field ion-label p {
+  color: var(--ion-color-dark);
+  font-size: 0.95rem;
+  margin: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.copy-button {
+  --padding-start: 8px;
+  --padding-end: 8px;
+}
+
+.copy-button ion-icon {
+  color: var(--ion-color-medium);
+  font-size: 1rem;
+}
+
+.copy-button:hover ion-icon {
+  color: var(--ion-color-primary);
+}
+
+// Ensure proper alignment for all items with copy buttons
+ion-item.structured-field {
+  display: flex;
+  align-items: center;
+}
+
+// General copy button positioning for all items
+ion-item {
+  --inner-padding-end: 0px;
+  position: relative;
+}
+
+ion-item ion-button[slot='end'] {
+  position: absolute;
+  right: 0px; // Align to the very right edge of the item
+  top: 50%;
+  transform: translateY(-50%);
+  margin: 0;
+  width: 40px;
+  height: 40px;
+}
+
+// Card title with copy button layout
+ion-card-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+}
+
+ion-card-title ion-button {
+  margin-left: auto;
+  flex-shrink: 0;
+  min-width: 40px;
+  height: 40px;
+}
+
+// Ensure copy button icon is visible in card title
+ion-card-title ion-button ion-icon {
+  color: var(--ion-color-medium);
+  font-size: 1rem;
+}
+
+ion-card-title ion-button:hover ion-icon {
+  color: var(--ion-color-primary);
+}
+
+// Enhanced event type colors
+.event-type-primary {
+  color: var(--ion-color-primary);
+  font-weight: 600;
+}
+
+.event-type-success {
+  color: var(--ion-color-success);
+  font-weight: 600;
+}
+
+.event-type-danger {
+  color: var(--ion-color-danger);
+  font-weight: 600;
+}
+
+.event-type-warning {
+  color: var(--ion-color-warning);
+  font-weight: 600;
+}
+
+.event-type-medium {
+  color: var(--ion-color-medium);
+  font-weight: 600;
+}
+
+.title-container {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+
+  ion-button {
+    margin: 0;
+    padding: 0;
+  }
 }

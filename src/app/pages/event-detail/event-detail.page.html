@@ -11,14 +11,6 @@
 </ion-header>
 
 <ion-content [fullscreen]="true">
-  <!-- Copy Action -->
-  <div class="event-actions">
-    <ion-button fill="outline" (click)="copyToClipboard()">
-      <ion-icon name="copy" slot="start"></ion-icon>
-      Copy JSON
-    </ion-button>
-  </div>
-
   @if (event(); as eventData) {
 
   <!-- View Mode Selector -->
@@ -84,26 +76,94 @@
           <h3>Description</h3>
           <p>{{ eventData.rawMessage.description }}</p>
         </ion-label>
+        <ion-button
+          fill="clear"
+          size="small"
+          slot="end"
+          class="copy-button"
+          (click)="clipboardService.copyToClipboard(eventData.rawMessage.description, 'Description')">
+          <ion-icon name="copy" slot="icon-only"></ion-icon>
+        </ion-button>
       </ion-item>
       <ion-item lines="none">
         <ion-label>
           <h3>Error Code</h3>
           <p>{{ eventData.rawMessage.code }}</p>
         </ion-label>
+        <ion-button
+          fill="clear"
+          size="small"
+          slot="end"
+          class="copy-button"
+          (click)="clipboardService.copyToClipboard(eventData.rawMessage.code.toString(), 'Error Code')">
+          <ion-icon name="copy" slot="icon-only"></ion-icon>
+        </ion-button>
       </ion-item>
     </ion-card-content>
   </ion-card>
-  } } @case ('message') { @if (eventData.rawMessage.event === 'message' && eventData.rawMessage.payload) {
+  } } @case ('message') { @if (isMessageEvent(eventData) && structuredFields().length > 0) {
+
+  <!-- Structured Message Data -->
+  <ion-card>
+    <ion-card-header>
+      <ion-card-title>{{ eventData.topic }}</ion-card-title>
+    </ion-card-header>
+    <ion-card-content>
+      <ion-item lines="inset" class="structured-field">
+        <ion-label>
+          <h3>Items Count</h3>
+          <p>{{ eventData.payload.length }}</p>
+        </ion-label>
+        <ion-button
+          fill="clear"
+          size="small"
+          slot="end"
+          class="copy-button"
+          (click)="clipboardService.copyToClipboard(eventData.payload.length.toString(), 'Items Count')">
+          <ion-icon name="copy" slot="icon-only"></ion-icon>
+        </ion-button>
+      </ion-item>
+
+      <!-- Structured Fields Table -->
+      @for (field of structuredFields(); track field.key) {
+      <ion-item lines="inset" class="structured-field">
+        <ion-label>
+          <h3>{{ field.key }}</h3>
+          <p>{{ truncateValue(field.value) }}</p>
+        </ion-label>
+        <ion-button
+          fill="clear"
+          size="small"
+          slot="end"
+          class="copy-button"
+          (click)="copyFieldToClipboard(field)">
+          <ion-icon name="copy" slot="icon-only"></ion-icon>
+        </ion-button>
+      </ion-item>
+      }
+    </ion-card-content>
+  </ion-card>
+
+  } @else if (eventData.rawMessage.event === 'message' && eventData.rawMessage.payload) {
+  <!-- Fallback for unsupported message types -->
   <ion-card>
     <ion-card-header>
       <ion-card-title>Message Payload</ion-card-title>
     </ion-card-header>
     <ion-card-content>
-      <ion-item lines="none">
+      <ion-item lines="inset" class="structured-field">
         <ion-label>
           <h3>Items Count</h3>
           <p>{{ eventData.rawMessage.payload.length }}</p>
         </ion-label>
+        <ion-button
+          fill="clear"
+          size="small"
+          slot="end"
+          class="copy-button"
+          (click)="clipboardService.copyToClipboard(eventData.rawMessage.payload.length.toString(), 'Items Count')">
+          <ion-icon name="copy" slot="icon-only"></ion-icon>
+        </ion-button>
       </ion-item>
       @if (eventData.rawMessage.payload.length > 0) {
       <ion-text>
@@ -131,7 +191,13 @@
   @if (viewMode() === 'raw') {
   <ion-card>
     <ion-card-header>
-      <ion-card-title>Raw JSON Message</ion-card-title>
+      <!-- Flex container to keep title and button on the same line -->
+      <div class="title-container">
+        <ion-card-title>Raw JSON Message</ion-card-title>
+        <ion-button fill="clear" size="small" class="copy-button" (click)="copyToClipboard()">
+          <ion-icon name="copy" slot="icon-only"></ion-icon>
+        </ion-button>
+      </div>
     </ion-card-header>
     <ion-card-content>
       <pre class="json-content">{{ formatJson(eventData.rawMessage) }}</pre>

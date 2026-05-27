@@ -1,4 +1,4 @@
-import { Component, signal } from '@angular/core'
+import { Component, signal, computed } from '@angular/core'
 import { Router } from '@angular/router'
 import { Location } from '@angular/common'
 import {
@@ -20,8 +20,15 @@ import {
   IonSegmentButton,
   IonText,
 } from '@ionic/angular/standalone'
-import { EventLogEntry, hasTopicProperty, hasSubscriptionIdProperty } from '../../models'
-import { HeaderService } from '../../services'
+import {
+  EventLogEntry,
+  hasTopicProperty,
+  hasSubscriptionIdProperty,
+  isMessageEvent,
+  StructuredEventField,
+  EventParsers,
+} from '../../models'
+import { HeaderService, ClipboardService } from '../../services'
 import { addIcons } from 'ionicons'
 import { arrowBack, copy } from 'ionicons/icons'
 
@@ -54,10 +61,19 @@ export class EventDetailPage {
   readonly event = signal<EventLogEntry | null>(null)
   readonly viewMode = signal<'structured' | 'raw'>('structured')
 
+  readonly structuredFields = computed(() => {
+    const event = this.event()
+    if (!event || !isMessageEvent(event)) {
+      return []
+    }
+    return EventParsers.parseMessageEvent(event.topic, event.payload)
+  })
+
   constructor(
     private router: Router,
     private location: Location,
     public headerService: HeaderService,
+    public clipboardService: ClipboardService,
   ) {
     addIcons({ arrowBack, copy })
 
@@ -98,7 +114,14 @@ export class EventDetailPage {
   }
 
   formatTimestamp(timestamp: Date): string {
-    return timestamp.toLocaleString()
+    const year = timestamp.getFullYear()
+    const month = String(timestamp.getMonth() + 1).padStart(2, '0')
+    const day = String(timestamp.getDate()).padStart(2, '0')
+    const hours = String(timestamp.getHours()).padStart(2, '0')
+    const minutes = String(timestamp.getMinutes()).padStart(2, '0')
+    const seconds = String(timestamp.getSeconds()).padStart(2, '0')
+
+    return `${year}-${month}-${day} ${hours}:${minutes}:${seconds}`
   }
 
   formatJson(obj: any): string {
@@ -120,7 +143,20 @@ export class EventDetailPage {
     }
   }
 
+  async copyFieldToClipboard(field: StructuredEventField): Promise<void> {
+    const valueToCopy = field.fullValue || field.value
+    await this.clipboardService.copyToClipboard(valueToCopy, field.key)
+  }
+
+  truncateValue(value: string, maxLength: number = 40): string {
+    if (value.length <= maxLength) {
+      return value
+    }
+    return value.substring(0, maxLength - 3) + '...'
+  }
+
   // Re-export type guards for template use
   hasTopicProperty = hasTopicProperty
   hasSubscriptionIdProperty = hasSubscriptionIdProperty
+  isMessageEvent = isMessageEvent
 }

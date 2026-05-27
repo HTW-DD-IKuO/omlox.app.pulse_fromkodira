@@ -110,7 +110,6 @@
     <ion-button
       expand="block"
       size="large"
-      [color]="isTracking() ? 'danger' : 'success'"
       (click)="toggleTracking()"
       [disabled]="!hasLocationPermission() || (!isTracking() && !isNetworkAvailable())">
       <ion-icon [name]="isTracking() ? 'pause' : 'play'" slot="start"> </ion-icon>

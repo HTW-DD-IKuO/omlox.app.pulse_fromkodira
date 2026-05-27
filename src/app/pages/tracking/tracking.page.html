@@ -9,14 +9,7 @@
 
 <ion-content [fullscreen]="true">
   <!-- Permission Warning Banner -->
-  @if (permissionWarning()) {
-  <ion-card color="warning" button (click)="requestLocationPermission()">
-    <ion-card-content>
-      <ion-icon name="warning"></ion-icon>
-      {{ permissionWarning() }}
-    </ion-card-content>
-  </ion-card>
-  }
+  <app-permissions-banner></app-permissions-banner>
 
   <!-- Network Status -->
   @if (!isNetworkAvailable()) {

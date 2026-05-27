@@ -15,7 +15,8 @@ import {
   IonText,
 } from '@ionic/angular/standalone'
 import { AlertController } from '@ionic/angular'
-import { LocationTrackingService, ConfigService, HeaderService } from '../../services'
+import { LocationTrackingService, ConfigService, HeaderService, LocationService } from '../../services'
+import { PermissionsBannerComponent } from '../../components/permissions-banner/permissions-banner.component'
 import { addIcons } from 'ionicons'
 import { play, pause, warning, location, checkmarkCircle, alertCircle, add, remove } from 'ionicons/icons'
 
@@ -36,15 +37,16 @@ import { play, pause, warning, location, checkmarkCircle, alertCircle, add, remo
     IonCardTitle,
     IonCardContent,
     IonText,
+    PermissionsBannerComponent,
   ],
 })
 export class TrackingPage {
   readonly isTracking = computed(() => this.locationTrackingService.isTracking())
-  readonly currentPosition = computed(() => this.locationTrackingService.getCurrentPosition())
+  readonly currentPosition = computed(() => this.locationService.currentLocation())
   readonly lastUploadTime = computed(() => this.locationTrackingService.lastUploadTime())
   readonly uploadError = computed(() => this.locationTrackingService.getTrackingError())
   readonly isNetworkAvailable = computed(() => this.locationTrackingService.isNetworkAvailable())
-  readonly hasLocationPermission = computed(() => this.locationTrackingService.hasLocationPermission())
+  readonly hasLocationPermission = computed(() => this.locationService.permissionStatus().granted)
   readonly uploadInterval = computed(() => this.locationTrackingService.getUploadInterval())
   readonly secondsSinceLastUpload = computed(() => this.locationTrackingService.secondsSinceLastUpload())
 
@@ -53,14 +55,10 @@ export class TrackingPage {
 
   readonly shouldStartWithSettings = computed(() => !this.configService.isConfigured())
 
-  readonly permissionWarning = computed(
-    () => !this.hasLocationPermission() && 'Location permissions required (click to grant)',
-  )
-
   readonly coordinatesDisplay = computed(() => {
     const pos = this.currentPosition()
     if (!pos) return 'No position available'
-    return `${pos.latitude.toFixed(6)} ${pos.longitude.toFixed(6)}`
+    return `${pos.latitude.toFixed(6)}, ${pos.longitude.toFixed(6)}`
   })
 
   readonly lastUploadDisplay = computed(() => {
@@ -73,6 +71,7 @@ export class TrackingPage {
     private configService: ConfigService,
     private alertController: AlertController,
     public headerService: HeaderService,
+    private locationService: LocationService,
   ) {
     addIcons({ play, pause, warning, location, checkmarkCircle, alertCircle, add, remove })
 
@@ -109,16 +108,6 @@ export class TrackingPage {
       await this.locationTrackingService.stopTracking()
     } catch (error) {
       await this.showError('Error', `Failed to stop tracking: ${error}`)
-    }
-  }
-
-  async requestLocationPermission(): Promise<void> {
-    const granted = await this.locationTrackingService.requestLocationPermission()
-    if (!granted) {
-      await this.showError(
-        'Permission Denied',
-        'Location permissions are required for GPS tracking. Please enable them in device settings.',
-      )
     }
   }
 

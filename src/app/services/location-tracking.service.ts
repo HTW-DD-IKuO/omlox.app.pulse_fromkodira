@@ -2,7 +2,7 @@ import { Injectable, signal, effect } from '@angular/core'
 import { interval, Subscription, Observable } from 'rxjs'
 import { filter, switchMap } from 'rxjs/operators'
 import { Position } from '../models'
-import { GpsService } from './gps.service'
+import { LocationService, LocationData } from './location.service'
 import { OmloxRestService } from './omlox-rest.service'
 import { ConfigService } from './config.service'
 import { NetworkService } from './network.service'
@@ -21,7 +21,7 @@ export class LocationTrackingService {
   private readonly uploadInterval = signal<number>(5) // Default 5 seconds
 
   constructor(
-    private gpsService: GpsService,
+    private locationService: LocationService,
     private omloxRestService: OmloxRestService,
     private configService: ConfigService,
     private networkService: NetworkService,
@@ -60,10 +60,11 @@ export class LocationTrackingService {
       return false
     }
 
-    // Start GPS tracking
-    const gpsStarted = await this.gpsService.startTracking()
-    if (!gpsStarted) {
-      this.uploadError.set('Failed to start GPS tracking')
+    // Start location tracking
+    try {
+      await this.locationService.startLocationTracking()
+    } catch (error) {
+      this.uploadError.set(`Failed to start location tracking: ${error}`)
       return false
     }
 
@@ -80,7 +81,7 @@ export class LocationTrackingService {
     }
 
     this.stopPeriodicUploads()
-    await this.gpsService.stopTracking()
+    await this.locationService.stopLocationTracking()
     this.isTracking.set(false)
     this.secondsSinceLastUpload.set(0)
   }
@@ -121,9 +122,9 @@ export class LocationTrackingService {
 
   private uploadCurrentPosition(): Observable<void> {
     return new Observable<void>((observer) => {
-      const currentPosition = this.gpsService.currentPosition()
+      const currentLocation = this.locationService.currentLocation()
 
-      if (!currentPosition) {
+      if (!currentLocation) {
         observer.error(new Error('No current position available'))
         return
       }
@@ -133,7 +134,10 @@ export class LocationTrackingService {
         return
       }
 
-      this.omloxRestService.sendLocationUpdate(currentPosition).subscribe({
+      // Convert LocationData to Position format for API
+      const position: Position = this.convertLocationDataToPosition(currentLocation)
+
+      this.omloxRestService.sendLocationUpdate(position).subscribe({
         next: () => {
           this.clearError()
           observer.next()
@@ -157,19 +161,32 @@ export class LocationTrackingService {
   }
 
   getCurrentPosition(): Position | null {
-    return this.gpsService.currentPosition()
+    const location = this.locationService.currentLocation()
+    return location ? this.convertLocationDataToPosition(location) : null
   }
 
   hasLocationPermission(): boolean {
-    return this.gpsService.hasLocationPermission()
+    return this.locationService.permissionStatus().granted
   }
 
   async requestLocationPermission(): Promise<boolean> {
-    return await this.gpsService.requestPermissions()
+    const result = await this.locationService.requestPermissions()
+    return result.granted
   }
 
   getTrackingError(): string | null {
-    return this.uploadError() || this.gpsService.getTrackingError() || null
+    return this.uploadError()
+  }
+
+  private convertLocationDataToPosition(location: LocationData): Position {
+    return {
+      latitude: location.latitude,
+      longitude: location.longitude,
+      accuracy: location.accuracy,
+      speed: location.speed ?? undefined,
+      heading: location.heading ?? undefined,
+      timestamp: location.timestamp,
+    }
   }
 
   clearError(): void {

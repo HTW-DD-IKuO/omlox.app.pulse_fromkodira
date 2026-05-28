@@ -1,7 +1,7 @@
 {
-  "name": "omlox-mobile-app",
-  "integrations": {
-    "capacitor": {}
-  },
-  "type": "angular"
+    "name": "omloxPulse",
+    "integrations": {
+        "capacitor": {}
+    },
+    "type": "angular"
 }

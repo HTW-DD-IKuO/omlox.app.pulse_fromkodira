@@ -1,8 +1,8 @@
 {
-  "name": "omlox-mobile-app",
+  "name": "omlox.app.pulse",
   "version": "1.0.0",
   "author": "Kodira GmbH",
-  "homepage": "https://www.kodira.de",
+  "homepage": "https://omlox.com",
   "scripts": {
     "ng": "ng",
     "serve": "ng serve",
@@ -11,7 +11,8 @@
     "test": "ng test",
     "lint": "ng lint",
     "format": "prettier -w \"**/*.{css,html,ts,js}\"",
-    "build:ios": "npx ionic cap sync ios -c development"
+    "build:ios": "npx ionic cap sync ios -c development",
+    "build:android": "npx ionic cap sync android -c development"
   },
   "private": true,
   "dependencies": {
@@ -70,5 +71,5 @@
     "prettier": "^3.8.3",
     "typescript": "~5.9.0"
   },
-  "description": "Mobile app to connect to an OMLOX hub, send location and receive events."
+  "description": "Mobile app to connect to an omlox hub, send location and receive events."
 }

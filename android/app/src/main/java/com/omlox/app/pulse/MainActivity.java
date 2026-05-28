@@ -1,4 +1,4 @@
-package io.omlox.mobile;
+package com.omlox.app.pulse;
 
 import com.getcapacitor.BridgeActivity;
 

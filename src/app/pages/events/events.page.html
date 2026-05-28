@@ -27,36 +27,34 @@
   </div>
   } @if (hasEvents()) {
   <ion-list>
-    @for (event of eventLog(); track event.id) {
+    @for (eventItem of eventsWithMetadata(); track eventItem.id) {
     <ion-item
       button
-      (click)="viewEventDetail(event)"
-      [class.event-item-new]="isNewEvent(event.id)"
-      [class.event-item-error]="isErrorEvent(event)"
+      (click)="viewEventDetail(eventItem.event)"
+      [class.event-item-new]="eventItem.isNew"
+      [class.event-item-error]="eventItem.isError"
       class="event-item">
       <ion-label>
         <div class="event-entry">
-          @if (isErrorEvent(event)) {
+          @if (eventItem.isError) {
           <div class="topic-time-row">
-            <div class="topic">Error code: {{ getErrorCode(event) }}</div>
-            <div class="timestamp">{{ formatTimestamp24h(event.timestamp) }}</div>
+            <div class="topic">Error code: {{ eventItem.errorCode }}</div>
+            <div class="timestamp">{{ eventItem.timestamp24h }}</div>
           </div>
-          <div class="event-row">{{ getErrorDescription(event) }}</div>
+          <div class="event-row">{{ eventItem.errorDescription }}</div>
           } @else {
           <div class="topic-time-row">
-            <div class="topic">
-              @if (hasTopicProperty(event)) { topic/{{ event.topic }} } @else { topic/unknown }
-            </div>
-            <div class="timestamp">{{ formatTimestamp24h(event.timestamp) }}</div>
+            <div class="topic">{{ eventItem.topicText }}</div>
+            <div class="timestamp">{{ eventItem.timestamp24h }}</div>
           </div>
-          <div class="event-row">event/{{ event.event }}</div>
+          <div class="event-row">{{ eventItem.eventText }}</div>
           }
         </div>
 
-        @if (isErrorEvent(event)) {
+        @if (eventItem.isError) {
         <div class="error-indicator"></div>
-        } @else if (event.color) {
-        <div class="color-indicator" [style.background-color]="event.color"></div>
+        } @else if (eventItem.event.color) {
+        <div class="color-indicator" [style.background-color]="eventItem.event.color"></div>
         }
       </ion-label>
     </ion-item>

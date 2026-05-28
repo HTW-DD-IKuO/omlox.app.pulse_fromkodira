@@ -1,4 +1,4 @@
-import { Component, computed, signal, effect } from '@angular/core'
+import { Component, computed, signal, effect, ChangeDetectionStrategy } from '@angular/core'
 import { Router } from '@angular/router'
 import {
   IonHeader,
@@ -23,6 +23,7 @@ import { list, settings, refresh, trash } from 'ionicons/icons'
   templateUrl: './events.page.html',
   styleUrls: ['./events.page.scss'],
   standalone: true,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     IonHeader,
     IonToolbar,
@@ -42,6 +43,30 @@ export class EventsPage {
   readonly connectionStatus = this.websocketService.connectionState
 
   readonly hasEvents = computed(() => this.eventLog().length > 0)
+  
+  // Combined data structure for efficient template rendering
+  readonly eventsWithMetadata = computed(() => {
+    const events = this.eventLog()
+    const newEventIds = this.newEventIds()
+    
+    return events.map(event => ({
+      event,
+      id: event.id,
+      isNew: newEventIds.has(event.id),
+      isError: isErrorEvent(event),
+      hasTopic: hasTopicProperty(event),
+      errorCode: isErrorEvent(event) ? event.code : null,
+      errorDescription: isErrorEvent(event) ? event.description : null,
+      topicText: hasTopicProperty(event) ? `topic/${event.topic}` : 'topic/unknown',
+      eventText: `event/${event.event}`,
+      timestamp24h: event.timestamp.toLocaleTimeString('en-GB', {
+        hour12: false,
+        hour: '2-digit',
+        minute: '2-digit',
+        second: '2-digit',
+      })
+    }))
+  })
 
   private newEventIds = signal<Set<string>>(new Set())
   private previousEventCount = signal(0)
@@ -90,38 +115,4 @@ export class EventsPage {
     this.websocketService.clearEventLog()
   }
 
-  formatTimestamp(timestamp: Date): string {
-    return timestamp.toLocaleTimeString()
-  }
-
-  formatTimestamp24h(timestamp: Date): string {
-    return timestamp.toLocaleTimeString('en-GB', {
-      hour12: false,
-      hour: '2-digit',
-      minute: '2-digit',
-      second: '2-digit',
-    })
-  }
-
-  isNewEvent(eventId: string): boolean {
-    return this.newEventIds().has(eventId)
-  }
-
-  // Re-export type guards for template use
-  isErrorEvent = isErrorEvent
-  hasTopicProperty = hasTopicProperty
-
-  getErrorCode(event: EventLogEntry): number | null {
-    if (this.isErrorEvent(event)) {
-      return event.code
-    }
-    return null
-  }
-
-  getErrorDescription(event: EventLogEntry): string | null {
-    if (this.isErrorEvent(event)) {
-      return event.description
-    }
-    return null
-  }
 }

@@ -4,7 +4,6 @@ import { firstValueFrom } from 'rxjs'
 import {
   IonHeader,
   IonToolbar,
-  IonTitle,
   IonContent,
   IonCard,
   IonCardHeader,
@@ -31,7 +30,6 @@ import { save, refresh, flask } from 'ionicons/icons'
   imports: [
     IonHeader,
     IonToolbar,
-    IonTitle,
     IonContent,
     IonCard,
     IonCardHeader,

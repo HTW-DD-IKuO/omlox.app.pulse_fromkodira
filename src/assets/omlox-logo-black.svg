@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<svg
+   width="216.328"
+   height="43.788"
+   viewBox="0 0 216.328 43.788"
+   version="1.1"
+   id="svg1"
+   xmlns="http://www.w3.org/2000/svg"
+   xmlns:svg="http://www.w3.org/2000/svg">
+  <defs
+     id="defs1" />
+  <g
+     id="omlox-Logo-white-sRGB"
+     transform="translate(-34.999 -31)">
+    <g
+       id="Gruppe_15"
+       data-name="Gruppe 15"
+       transform="translate(34.999 35.454)"
+       style="fill:#000000">
+      <rect
+         id="Rechteck_24"
+         data-name="Rechteck 24"
+         width="7.866"
+         height="10.114"
+         transform="translate(26.619 5.671) rotate(-45)"
+         fill="#fff"
+         style="fill:#000000" />
+      <rect
+         id="Rechteck_25"
+         data-name="Rechteck 25"
+         width="7.866"
+         height="10.114"
+         transform="translate(0 32.153) rotate(-45)"
+         fill="#fff"
+         style="fill:#000000" />
+      <rect
+         id="Rechteck_26"
+         data-name="Rechteck 26"
+         width="10.002"
+         height="45.625"
+         transform="translate(0.039 7.072) rotate(-45)"
+         fill="#fff"
+         style="fill:#000000" />
+    </g>
+    <g
+       id="Gruppe_16"
+       data-name="Gruppe 16"
+       transform="translate(89.166 31)"
+       style="fill:#000000">
+      <path
+         id="Pfad_2"
+         data-name="Pfad 2"
+         d="M201.443,54.021a14.721,14.721,0,1,0-14.721,14.721,14.772,14.772,0,0,0,14.721-14.721Zm-8.765,0a5.956,5.956,0,1,1-5.956-5.956,6,6,0,0,1,5.956,5.956Z"
+         transform="translate(-72.209 -29.973)"
+         fill="#fff"
+         style="fill:#000000" />
+      <path
+         id="Pfad_3"
+         data-name="Pfad 3"
+         d="M112.643,54.021A14.721,14.721,0,1,0,97.921,68.743a14.772,14.772,0,0,0,14.721-14.721Zm-8.765,0a5.956,5.956,0,1,1-5.956-5.956,6,6,0,0,1,5.956,5.956Z"
+         transform="translate(-83.2 -29.973)"
+         fill="#fff"
+         style="fill:#000000" />
+      <path
+         id="Pfad_4"
+         data-name="Pfad 4"
+         d="M113.112,67.969H123V52.685c0-3.034,1.686-4.72,4.046-4.72s3.821,1.573,3.821,4.72V67.969h9.889V52.685c0-3.034,1.686-4.72,4.046-4.72s3.821,1.573,3.821,4.72V67.969h9.889V49.539c0-6.518-3.6-10.339-9.664-10.339-4.158,0-6.967,1.8-9.44,4.607-1.461-2.922-4.383-4.607-8.091-4.607-3.933,0-6.518,2.135-8.428,4.5V39.874H113V67.969Z"
+         transform="translate(-79.512 -29.985)"
+         fill="#fff"
+         style="fill:#000000" />
+      <path
+         id="Pfad_5"
+         data-name="Pfad 5"
+         d="M158.8,68.984h9.889V31H158.8Z"
+         transform="translate(-73.843 -31)"
+         fill="#fff"
+         style="fill:#000000" />
+      <path
+         id="Pfad_6"
+         data-name="Pfad 6"
+         d="M221.876,54.083l8.99-8.99L224.574,38.8l-8.99,8.99-8.99-8.99L200.3,45.093l8.99,8.99-8.99,8.99,6.293,6.293,8.99-8.99,8.99,8.99,6.293-6.293Z"
+         transform="translate(-68.706 -30.035)"
+         fill="#fff"
+         style="fill:#000000" />
+    </g>
+  </g>
+</svg>

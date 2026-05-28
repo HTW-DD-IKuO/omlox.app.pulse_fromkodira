@@ -2,7 +2,6 @@ import { Component, computed, effect } from '@angular/core'
 import {
   IonHeader,
   IonToolbar,
-  IonTitle,
   IonContent,
   IonButton,
   IonIcon,
@@ -28,7 +27,6 @@ import { play, pause, warning, location, checkmarkCircle, alertCircle, add, remo
   imports: [
     IonHeader,
     IonToolbar,
-    IonTitle,
     IonContent,
     IonButton,
     IonIcon,

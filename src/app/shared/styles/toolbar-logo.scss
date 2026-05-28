@@ -1,0 +1,26 @@
+.toolbar-center {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+
+.logo-image {
+  height: 24px;
+  width: auto;
+  content: url('/assets/omlox-logo-black.svg');
+}
+
+// Dark mode logo switching using CSS
+@media (prefers-color-scheme: dark) {
+  .logo-image {
+    content: url('/assets/omlox-logo-white.svg');
+  }
+}
+
+// Also handle Ionic dark mode class
+.dark .logo-image,
+.ion-palette-dark .logo-image {
+  content: url('/assets/omlox-logo-white.svg');
+}

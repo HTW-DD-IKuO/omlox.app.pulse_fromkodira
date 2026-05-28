@@ -3,7 +3,6 @@ import { Router } from '@angular/router'
 import {
   IonHeader,
   IonToolbar,
-  IonTitle,
   IonContent,
   IonList,
   IonItem,
@@ -27,7 +26,6 @@ import { list, settings, refresh, trash } from 'ionicons/icons'
   imports: [
     IonHeader,
     IonToolbar,
-    IonTitle,
     IonContent,
     IonList,
     IonItem,

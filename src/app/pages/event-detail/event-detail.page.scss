@@ -94,15 +94,8 @@ ion-item {
 .copy-button {
   --padding-start: 8px;
   --padding-end: 8px;
-}
-
-.copy-button ion-icon {
-  color: var(--ion-color-medium);
-  font-size: 1rem;
-}
-
-.copy-button:hover ion-icon {
-  color: var(--ion-color-primary);
+  ion-icon { color: var(--ion-color-medium); font-size: 1rem; }
+  &:hover ion-icon { color: var(--ion-color-primary); }
 }
 
 // Ensure proper alignment for all items with copy buttons
@@ -153,38 +146,15 @@ ion-card-title ion-button:hover ion-icon {
 }
 
 // Enhanced event type colors
-.event-type-primary {
-  color: var(--ion-color-primary);
-  font-weight: 600;
-}
-
-.event-type-success {
-  color: var(--ion-color-success);
-  font-weight: 600;
-}
-
-.event-type-danger {
-  color: var(--ion-color-danger);
-  font-weight: 600;
-}
-
-.event-type-warning {
-  color: var(--ion-color-warning);
-  font-weight: 600;
-}
-
-.event-type-medium {
-  color: var(--ion-color-medium);
-  font-weight: 600;
-}
+.event-type-primary { color: var(--ion-color-primary); font-weight: 600; }
+.event-type-success { color: var(--ion-color-success); font-weight: 600; }
+.event-type-danger { color: var(--ion-color-danger); font-weight: 600; }
+.event-type-warning { color: var(--ion-color-warning); font-weight: 600; }
+.event-type-medium { color: var(--ion-color-medium); font-weight: 600; }
 
 .title-container {
   display: flex;
   justify-content: space-between;
   align-items: center;
-
-  ion-button {
-    margin: 0;
-    padding: 0;
-  }
+  ion-button { margin: 0; padding: 0; }
 }

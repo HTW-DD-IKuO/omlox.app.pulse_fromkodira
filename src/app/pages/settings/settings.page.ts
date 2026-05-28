@@ -1,5 +1,6 @@
 import { Component, signal, computed } from '@angular/core'
 import { FormBuilder, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms'
+import { Router } from '@angular/router'
 import { firstValueFrom } from 'rxjs'
 import {
   IonHeader,
@@ -20,7 +21,7 @@ import { AlertController, ToastController } from '@ionic/angular'
 import { ConfigService, HeaderService, AuthService } from '../../services'
 import { OmloxConfig } from '../../models'
 import { addIcons } from 'ionicons'
-import { save, refresh, flask } from 'ionicons/icons'
+import { save, refresh, flask, informationCircle, closeCircleOutline } from 'ionicons/icons'
 
 @Component({
   selector: 'app-settings',
@@ -59,8 +60,9 @@ export class SettingsPage {
     private toastController: ToastController,
     public headerService: HeaderService,
     private authService: AuthService,
+    private router: Router,
   ) {
-    addIcons({ save, refresh, flask })
+    addIcons({ save, refresh, flask, informationCircle, closeCircleOutline })
 
     this.configForm = this.createForm()
     this.loadCurrentConfig()
@@ -165,6 +167,10 @@ export class SettingsPage {
     })
 
     await alert.present()
+  }
+
+  navigateToAbout(): void {
+    this.router.navigate(['/about'])
   }
 
   getFieldError(fieldName: string): string | null {

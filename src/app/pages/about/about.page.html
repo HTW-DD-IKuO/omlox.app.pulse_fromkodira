@@ -1,0 +1,37 @@
+<ion-header [translucent]="true">
+    <ion-toolbar>
+        <ion-buttons slot="start">
+            <ion-back-button defaultHref="/tabs/settings"></ion-back-button>
+        </ion-buttons>
+        <div class="toolbar-center">
+            <img alt="omlox" class="logo-image" />
+        </div>
+        <ion-button slot="end" fill="clear" size="small" (click)="headerService.showConnectionStatus()">
+            <ion-icon [name]="headerService.connectionIcon()"></ion-icon>
+        </ion-button>
+    </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true">
+    <div class="about-container">
+        <div class="app-info">
+            <div class="app-icon">
+                <img alt="omlox" class="app-logo" src="/assets/icons/icon-256.webp" />
+            </div>
+
+            <div class="app-details">
+                <h1 class="app-name">omloxPulse</h1>
+
+                <div class="copyright">
+                    <p>Copyright 2026</p>
+                </div>
+
+                <div class="organization-info">
+                    <p class="organization-name">PROFIBUS Nutzerorganisation e.V.</p>
+                    <p class="address">Ohiostraße 8</p>
+                    <p class="address">76149 Karlsruhe</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</ion-content>

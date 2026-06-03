@@ -1,6 +1,10 @@
+<p align="center" width="100%">
+    <img width="33%" src="doc/assets/app-icon.png">
+</p>
+
 # omloxPulse App
 
-A mobile application built with Ionic Angular that connects to an omlox Hub instance to manage WebSocket subscriptions and send GPS positions.
+A mobile application built with Ionic Angular that connects to an [omlox](https://omlox.com/) Hub instance to manage WebSocket subscriptions and send GPS positions.
 
 ## Features
 

@@ -64,6 +64,22 @@ export class TrackingPage {
     return this.locationTrackingService.formatLastUploadTime()
   })
 
+  readonly lastUploadAbsoluteTime = computed(() => {
+    const uploadTime = this.lastUploadTime()
+    if (!uploadTime) return 'Never'
+    return uploadTime.toLocaleTimeString('en-US', { 
+      hour12: false, 
+      hour: '2-digit', 
+      minute: '2-digit', 
+      second: '2-digit' 
+    })
+  })
+
+  readonly providerId = computed(() => this.configService.getProviderId())
+  readonly providerName = computed(() => this.configService.getProviderName())
+  readonly trackableId = computed(() => this.configService.getTrackableId())
+  readonly trackableName = computed(() => this.configService.getTrackableName())
+
   constructor(
     private locationTrackingService: LocationTrackingService,
     private configService: ConfigService,

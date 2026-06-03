@@ -4,5 +4,8 @@ export interface OmloxConfig {
   clientId: string
   clientSecret: string
   tokenEndpoint: string
-  locationProviderId: string
+  providerId?: string
+  providerName?: string
+  trackableId?: string
+  trackableName?: string
 }

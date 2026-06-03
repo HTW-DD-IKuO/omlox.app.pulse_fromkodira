@@ -14,6 +14,7 @@ export class ConfigService {
 
   constructor(private authService: AuthService) {
     this.loadConfig()
+    this.ensureProviderId()
   }
 
   private loadConfig(): void {
@@ -31,9 +32,13 @@ export class ConfigService {
 
   saveConfig(config: OmloxConfig): void {
     try {
-      localStorage.setItem(this.STORAGE_KEY, JSON.stringify(config))
-      this.config.set(config)
-      this.isConfigured.set(this.validateConfig(config))
+      const configToSave: OmloxConfig = {
+        ...config
+      }
+      
+      localStorage.setItem(this.STORAGE_KEY, JSON.stringify(configToSave))
+      this.config.set(configToSave)
+      this.isConfigured.set(this.validateConfig(configToSave))
 
       // Save credentials to auth service
       this.authService.saveCredentials({
@@ -73,8 +78,56 @@ export class ConfigService {
       config.clientId?.trim() &&
       config.clientSecret?.trim() &&
       config.tokenEndpoint?.trim() &&
-      config.locationProviderId?.trim()
+      config.providerId?.trim()
     )
+  }
+
+  private ensureProviderId(): void {
+    const config = this.config()
+    if (config && !config.providerId) {
+      const providerId = this.generateProviderId()
+      const trackableId = this.generateTrackableId()
+      const providerName = config.providerName || 'omloxPulse provider'
+      const trackableName = config.trackableName || 'omloxPulse trackable'
+      
+      this.updateConfig({
+        providerId,
+        trackableId,
+        providerName,
+        trackableName
+      })
+    } else if (!config) {
+      // Create initial config with provider ID and trackable ID
+      const providerId = this.generateProviderId()
+      const trackableId = this.generateTrackableId()
+      const defaultConfig: Partial<OmloxConfig> = {
+        providerId,
+        trackableId,
+        providerName: 'omloxPulse provider',
+        trackableName: 'omloxPulse trackable'
+      }
+      
+      // Store the default config
+      try {
+        localStorage.setItem(this.STORAGE_KEY, JSON.stringify(defaultConfig))
+        this.config.set(defaultConfig as OmloxConfig)
+      } catch (error) {
+        console.error('Error saving initial config:', error)
+      }
+    } else if (config && !config.trackableId) {
+      // Add trackable ID to existing config if missing
+      const trackableId = this.generateTrackableId()
+      this.updateConfig({ trackableId })
+    }
+  }
+
+  private generateProviderId(): string {
+    const randomDigits = () => Math.floor(Math.random() * 1000).toString().padStart(3, '0')
+    return `${randomDigits()}-${randomDigits()}`
+  }
+
+  private generateTrackableId(): string {
+    return crypto.randomUUID()
   }
 
   getWebSocketUrl(): string | null {
@@ -86,13 +139,29 @@ export class ConfigService {
     return this.authService
   }
 
-  getLocationProviderId(): string | null {
-    const config = this.config()
-    return config?.locationProviderId || null
-  }
 
   getHubBaseUrl(): string | null {
     const config = this.config()
     return config?.hubBaseUrl || null
+  }
+
+  getProviderId(): string | null {
+    const config = this.config()
+    return config?.providerId || null
+  }
+
+  getProviderName(): string | null {
+    const config = this.config()
+    return config?.providerName || null
+  }
+
+  getTrackableId(): string | null {
+    const config = this.config()
+    return config?.trackableId || null
+  }
+
+  getTrackableName(): string | null {
+    const config = this.config()
+    return config?.trackableName || null
   }
 }

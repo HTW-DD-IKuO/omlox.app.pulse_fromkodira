@@ -21,7 +21,7 @@ import { AlertController, ToastController } from '@ionic/angular'
 import { ConfigService, HeaderService, AuthService } from '../../services'
 import { OmloxConfig } from '../../models'
 import { addIcons } from 'ionicons'
-import { save, refresh, flask, informationCircle, closeCircleOutline } from 'ionicons/icons'
+import { save, refresh, flask, informationCircle, closeCircleOutline, createOutline } from 'ionicons/icons'
 
 @Component({
   selector: 'app-settings',
@@ -51,6 +51,9 @@ export class SettingsPage {
   readonly isSaving = signal(false)
   readonly formValid = signal(false)
 
+  readonly providerId = computed(() => this.configService.getProviderId())
+  readonly trackableId = computed(() => this.configService.getTrackableId())
+
   readonly canSave = computed(() => this.formValid() && !this.isSaving())
 
   constructor(
@@ -62,7 +65,7 @@ export class SettingsPage {
     private authService: AuthService,
     private router: Router,
   ) {
-    addIcons({ save, refresh, flask, informationCircle, closeCircleOutline })
+    addIcons({ save, refresh, flask, informationCircle, closeCircleOutline, createOutline })
 
     this.configForm = this.createForm()
     this.loadCurrentConfig()
@@ -83,14 +86,23 @@ export class SettingsPage {
       clientId: ['', [Validators.required, Validators.minLength(3)]],
       clientSecret: ['', [Validators.required, Validators.minLength(8)]],
       tokenEndpoint: ['', [Validators.required, this.urlValidator]],
-      locationProviderId: ['', [Validators.required, Validators.minLength(3)]],
+      providerName: ['', [Validators.minLength(3)]],
+      trackableName: ['', [Validators.minLength(3)]],
     })
   }
 
   private loadCurrentConfig(): void {
     const currentConfig = this.configService.config()
     if (currentConfig) {
-      this.configForm.patchValue(currentConfig)
+      this.configForm.patchValue({
+        hubBaseUrl: currentConfig.hubBaseUrl || '',
+        websocketUrl: currentConfig.websocketUrl || '',
+        clientId: currentConfig.clientId || '',
+        clientSecret: currentConfig.clientSecret || '',
+        tokenEndpoint: currentConfig.tokenEndpoint || '',
+        providerName: currentConfig.providerName || 'omloxPulse provider',
+        trackableName: currentConfig.trackableName || 'omloxPulse trackable',
+      })
       this.formValid.set(this.configForm.valid)
     }
   }
@@ -104,7 +116,16 @@ export class SettingsPage {
     this.isSaving.set(true)
 
     try {
-      const config: OmloxConfig = this.configForm.value
+      const formValue = this.configForm.value
+      const currentConfig = this.configService.config()
+      const providerId = currentConfig?.providerId || this.configService.getProviderId()
+      
+      const config: OmloxConfig = {
+        ...currentConfig,
+        ...formValue,
+        providerId
+      }
+      
       this.configService.saveConfig(config)
 
       // Test token validation after saving config
@@ -129,7 +150,8 @@ export class SettingsPage {
       clientId: '',
       clientSecret: '',
       tokenEndpoint: '',
-      locationProviderId: '',
+      providerName: 'omloxPulse provider',
+      trackableName: 'omloxPulse trackable',
     })
   }
 
@@ -140,7 +162,8 @@ export class SettingsPage {
       clientId: 'demo-hub-client',
       clientSecret: '',
       tokenEndpoint: 'https://demo.coriva.io/idp/realms/rtls/protocol/openid-connect/token',
-      locationProviderId: '7E49B1C9400E07D2',
+      providerName: 'omloxPulse provider',
+      trackableName: 'omloxPulse trackable',
     })
     this.formValid.set(this.configForm.valid)
   }
@@ -205,7 +228,8 @@ export class SettingsPage {
       clientId: 'Client ID',
       clientSecret: 'Client Secret',
       tokenEndpoint: 'Token Endpoint',
-      locationProviderId: 'Location Provider ID',
+      providerName: 'Provider Name',
+      trackableName: 'Trackable Name',
     }
     return displayNames[fieldName] || fieldName
   }

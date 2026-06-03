@@ -16,7 +16,7 @@ bootstrapApplication(AppComponent, {
     provideRouter(routes, withPreloading(PreloadAllModules)),
     provideHttpClient(),
     provideOmloxClient({
-      baseUrl: 'https://demo.coriva.io/corivahub/v2', // Default URL, will be updated dynamically
+      baseUrl: 'https://placeholder.example.com', // Placeholder URL, will be updated from config
     }),
     // Replace default backend with Capacitor Native HTTP only when on native iOS/Android
     Capacitor.isNativePlatform() ? { provide: HttpBackend, useClass: CapacitorHttpBackend } : [],

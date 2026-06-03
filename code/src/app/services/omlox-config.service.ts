@@ -6,7 +6,7 @@ import { OmloxConfig } from '../models'
   providedIn: 'root',
 })
 export class OmloxConfigService {
-  private currentBaseUrl = 'https://demo.coriva.io/corivahub/v2'
+  private currentBaseUrl = 'https://placeholder.example.com'
 
   constructor(private configService: ConfigService) {
     // Update base URL when configuration changes

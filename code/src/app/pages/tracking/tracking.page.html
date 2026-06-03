@@ -39,11 +39,41 @@
   </ion-card>
   }
 
+  <!-- Device & Provider Information -->
+  <ion-card>
+    <ion-card-header>
+      <ion-card-title>
+        Device Information
+      </ion-card-title>
+    </ion-card-header>
+    <ion-card-content>
+      <div class="info-grid">
+        <div class="info-item">
+          <label>Provider Name</label>
+          <span>{{ providerName() || 'Not configured' }}</span>
+        </div>
+        <div class="info-item">
+          <label>Provider ID</label>
+          <span>{{ providerId() || 'Not available' }}</span>
+        </div>
+        <div class="info-item">
+          <label>Trackable Name</label>
+          <span>{{ trackableName() || 'Not configured' }}</span>
+        </div>
+        @if (trackableId()) {
+        <div class="info-item">
+          <label>Trackable ID</label>
+          <span>{{ trackableId() }}</span>
+        </div>
+        }
+      </div>
+    </ion-card-content>
+  </ion-card>
+
   <!-- Current Position -->
   <ion-card>
     <ion-card-header>
       <ion-card-title>
-        <ion-icon name="location"></ion-icon>
         Current Position
       </ion-card-title>
     </ion-card-header>
@@ -57,19 +87,15 @@
   <!-- Upload Status -->
   <ion-card>
     <ion-card-header>
-      <ion-card-title>Upload Status</ion-card-title>
+      <ion-card-title>
+        Last Upload
+      </ion-card-title>
     </ion-card-header>
     <ion-card-content>
-      <div class="upload-status">
-        <div class="upload-info">
-          <h3>Last Upload</h3>
-          <p>{{ lastUploadDisplay() }}</p>
+      <div class="info-grid">
+        <div class="info-item">
+          <span>{{ lastUploadAbsoluteTime() }}</span>
         </div>
-        @if (isTracking() && isNetworkAvailable()) {
-        <div class="upload-indicator">
-          <ion-icon name="checkmark-circle" color="success"></ion-icon>
-        </div>
-        }
       </div>
     </ion-card-content>
   </ion-card>
@@ -77,7 +103,9 @@
   <!-- Upload Interval -->
   <ion-card>
     <ion-card-header>
-      <ion-card-title>Upload Interval</ion-card-title>
+      <ion-card-title>
+        Upload Interval
+      </ion-card-title>
     </ion-card-header>
     <ion-card-content>
       <div class="interval-controls">

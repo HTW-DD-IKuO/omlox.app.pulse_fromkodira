@@ -14,7 +14,7 @@
     <!-- omlox Hub Configuration -->
     <ion-card>
       <ion-card-header>
-        <ion-card-title>omlox Hub Configuration</ion-card-title>
+        <ion-card-title>omlox Hub</ion-card-title>
       </ion-card-header>
       <ion-card-content>
         <!-- Hub Base URL -->
@@ -24,7 +24,9 @@
             formControlName="hubBaseUrl"
             type="url"
             placeholder="https://your-hub-host"
-            [class.ion-invalid]="getFieldError('hubBaseUrl')"></ion-input>
+            [class.ion-invalid]="getFieldError('hubBaseUrl')">
+            <ion-icon slot="end" name="create-outline" aria-hidden="true"></ion-icon>
+          </ion-input>
         </ion-item>
         @if (getFieldError('hubBaseUrl')) {
         <ion-text color="danger" class="error-text"> {{ getFieldError('hubBaseUrl') }} </ion-text>
@@ -37,7 +39,9 @@
             formControlName="websocketUrl"
             type="url"
             placeholder="wss://your-hub-host/corivahub/v2/ws/socket"
-            [class.ion-invalid]="getFieldError('websocketUrl')"></ion-input>
+            [class.ion-invalid]="getFieldError('websocketUrl')">
+            <ion-icon slot="end" name="create-outline" aria-hidden="true"></ion-icon>
+          </ion-input>
         </ion-item>
         @if (getFieldError('websocketUrl')) {
         <ion-text color="danger" class="error-text"> {{ getFieldError('websocketUrl') }} </ion-text>
@@ -50,7 +54,9 @@
             formControlName="clientId"
             type="text"
             placeholder="demo-hub-client"
-            [class.ion-invalid]="getFieldError('clientId')"></ion-input>
+            [class.ion-invalid]="getFieldError('clientId')">
+            <ion-icon slot="end" name="create-outline" aria-hidden="true"></ion-icon>
+          </ion-input>
         </ion-item>
         @if (getFieldError('clientId')) {
         <ion-text color="danger" class="error-text"> {{ getFieldError('clientId') }} </ion-text>
@@ -63,7 +69,9 @@
             formControlName="clientSecret"
             type="password"
             placeholder="Your client secret"
-            [class.ion-invalid]="getFieldError('clientSecret')"></ion-input>
+            [class.ion-invalid]="getFieldError('clientSecret')">
+            <ion-icon slot="end" name="create-outline" aria-hidden="true"></ion-icon>
+          </ion-input>
         </ion-item>
         @if (getFieldError('clientSecret')) {
         <ion-text color="danger" class="error-text"> {{ getFieldError('clientSecret') }} </ion-text>
@@ -76,7 +84,9 @@
             formControlName="tokenEndpoint"
             type="url"
             placeholder="https://your-hub-host/idp/realms/rtls/protocol/openid-connect/token"
-            [class.ion-invalid]="getFieldError('tokenEndpoint')"></ion-input>
+            [class.ion-invalid]="getFieldError('tokenEndpoint')">
+            <ion-icon slot="end" name="create-outline" aria-hidden="true"></ion-icon>
+          </ion-input>
         </ion-item>
         @if (getFieldError('tokenEndpoint')) {
         <ion-text color="danger" class="error-text"> {{ getFieldError('tokenEndpoint') }} </ion-text>
@@ -84,23 +94,71 @@
       </ion-card-content>
     </ion-card>
 
-    <!-- Tracking Configuration -->
+    <!-- Provider Configuration -->
     <ion-card>
       <ion-card-header>
-        <ion-card-title>Tracking Configuration</ion-card-title>
+        <ion-card-title>Location Provider</ion-card-title>
       </ion-card-header>
       <ion-card-content>
-        <!-- Location Provider ID -->
+        <!-- Provider Name -->
         <ion-item>
-          <ion-label position="stacked">Location Provider ID *</ion-label>
+          <ion-label position="stacked">Provider Name</ion-label>
           <ion-input
-            formControlName="locationProviderId"
+            formControlName="providerName"
             type="text"
-            placeholder="7E49B1C9400E07D2"
-            [class.ion-invalid]="getFieldError('locationProviderId')"></ion-input>
+            placeholder="omloxPulse provider"
+            [class.ion-invalid]="getFieldError('providerName')">
+            <ion-icon slot="end" name="create-outline" aria-hidden="true"></ion-icon>
+          </ion-input>
         </ion-item>
-        @if (getFieldError('locationProviderId')) {
-        <ion-text color="danger" class="error-text"> {{ getFieldError('locationProviderId') }} </ion-text>
+        @if (getFieldError('providerName')) {
+        <ion-text color="danger" class="error-text"> {{ getFieldError('providerName') }} </ion-text>
+        }
+
+        <!-- Location Provider ID (read-only) -->
+        <ion-item>
+          <ion-label position="stacked">Location Provider ID</ion-label>
+          <ion-input
+            [value]="providerId()"
+            readonly="true"
+            type="text"
+            disabled="true"
+            ></ion-input>
+        </ion-item>
+      </ion-card-content>
+    </ion-card>
+
+    <!-- Trackable Configuration -->
+    <ion-card>
+      <ion-card-header>
+        <ion-card-title>Trackable</ion-card-title>
+      </ion-card-header>
+      <ion-card-content>
+        <!-- Trackable Name -->
+        <ion-item>
+          <ion-label position="stacked">Trackable Name</ion-label>
+          <ion-input
+            formControlName="trackableName"
+            type="text"
+            placeholder="omloxPulse trackable"
+            [class.ion-invalid]="getFieldError('trackableName')">
+            <ion-icon slot="end" name="create-outline" aria-hidden="true"></ion-icon>
+          </ion-input>
+        </ion-item>
+        @if (getFieldError('trackableName')) {
+        <ion-text color="danger" class="error-text"> {{ getFieldError('trackableName') }} </ion-text>
+        }
+
+        @if (trackableId()) {
+        <!-- Trackable ID (read-only, shown only when exists) -->
+        <ion-item>
+          <ion-label position="stacked">Trackable ID</ion-label>
+          <ion-input
+            [value]="trackableId()"
+            readonly="true"
+            type="text"
+            disabled="true"></ion-input>
+        </ion-item>
         }
       </ion-card-content>
     </ion-card>

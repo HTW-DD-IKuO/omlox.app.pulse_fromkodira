@@ -1,5 +1,5 @@
 import { Injectable, signal, effect } from '@angular/core'
-import { interval, Subscription, Observable } from 'rxjs'
+import { interval, Subscription, Observable, firstValueFrom } from 'rxjs'
 import { filter, switchMap } from 'rxjs/operators'
 import { Position } from '../models'
 import { LocationService, LocationData } from './location.service'
@@ -57,6 +57,14 @@ export class LocationTrackingService {
     // Check if configuration is complete
     if (!this.configService.isConfigured()) {
       this.uploadError.set('Configuration incomplete. Please check settings.')
+      return false
+    }
+
+    // Ensure provider and trackable exist before starting
+    try {
+      await this.ensureProviderAndTrackableExist()
+    } catch (error) {
+      this.uploadError.set(`Failed to setup provider/trackable: ${error}`)
       return false
     }
 
@@ -209,5 +217,35 @@ export class LocationTrackingService {
     }
     const minutes = Math.floor(seconds / 60)
     return `${minutes} minute${minutes !== 1 ? 's' : ''} ago`
+  }
+
+  private async ensureProviderAndTrackableExist(): Promise<void> {
+    const providerId = this.configService.getProviderId()
+    const providerName = this.configService.getProviderName()
+    const trackableName = this.configService.getTrackableName()
+    const trackableId = this.configService.getTrackableId()
+
+    if (!providerId || !providerName || !trackableName || !trackableId) {
+      throw new Error('Missing configuration: provider ID, provider name, trackable name, or trackable ID')
+    }
+
+    try {
+      // Ensure location provider exists
+      const provider = await firstValueFrom(
+        this.omloxRestService.ensureLocationProviderExists(providerId, providerName)
+      )
+
+      // Ensure trackable exists
+      const trackable = await firstValueFrom(
+        this.omloxRestService.ensureTrackableExists(trackableName, providerId, trackableId)
+      )
+
+      if (!trackable) {
+        throw new Error('Failed to create or retrieve trackable')
+      }
+    } catch (error) {
+      console.error('Failed to ensure provider/trackable exist:', error)
+      throw error
+    }
   }
 }

@@ -10,7 +10,32 @@
 </ion-header>
 
 <ion-content [fullscreen]="true">
-  <form [formGroup]="configForm" (ngSubmit)="saveConfig()">
+  <!-- Main Settings Form -->
+    <form [formGroup]="configForm" (ngSubmit)="saveProfile()">
+      <!-- Profile Header with Dropdown and Add Button -->
+      <div class="profile-header">
+        <div class="profile-selector">
+          <ion-select 
+            interface="popover"
+            [value]="selectedProfileId()" 
+            (ionChange)="onProfileChange($event)"
+            placeholder="Select a profile...">
+            @for (profile of profiles(); track profile.id) {
+              <ion-select-option [value]="profile.id">
+                {{ profile.name }}
+              </ion-select-option>
+            }
+          </ion-select>
+        </div>
+        <ion-button 
+          fill="clear" 
+          size="small" 
+          class="add-profile-btn"
+          (click)="showCreateProfileDialog()">
+          <ion-icon name="add" slot="icon-only"></ion-icon>
+        </ion-button>
+      </div>
+
     <!-- omlox Hub Configuration -->
     <ion-card>
       <ion-card-header>
@@ -165,38 +190,41 @@
 
     <!-- Action Buttons -->
     <div class="action-buttons">
-      <ion-button expand="block" type="submit" color="primary" [disabled]="!canSave()">
-        <ion-icon name="save" slot="start"></ion-icon>
-        {{ isSaving() ? 'Saving...' : 'Save Configuration' }}
-      </ion-button>
-
-      <ion-button
-        expand="block"
-        fill="outline"
+      <ion-button 
+        expand="block" 
+        type="submit" 
         color="primary"
+        [disabled]="isSaving()">
+        <ion-icon name="save" slot="start"></ion-icon>
+        {{ isSaving() ? 'Saving Profile...' : 'Save Profile' }}
+      </ion-button>
+
+      <ion-button 
+        expand="block" 
+        fill="outline" 
+        color="primary" 
         type="button"
-        (click)="loadDemoConfiguration()">
+        [disabled]="isTesting() || !selectedProfileId()"
+        (click)="testProfile()">
         <ion-icon name="flask" slot="start"></ion-icon>
-        Load Demo Config
+        {{ isTesting() ? 'Testing...' : 'Test Profile' }}
       </ion-button>
 
-      <ion-button expand="block" fill="outline" color="danger" type="button" (click)="resetToDefaults()">
-        <ion-icon name="refresh" slot="start"></ion-icon>
-        Reset Form
+      <ion-button 
+        expand="block" 
+        fill="outline" 
+        color="danger" 
+        type="button"
+        [disabled]="!selectedProfileId() || profiles().length <= 1"
+        (click)="deleteCurrentProfile()">
+        <ion-icon name="trash" slot="start"></ion-icon>
+        Delete Profile
       </ion-button>
-
-      @if (isConfigured()) {
-      <ion-button expand="block" fill="outline" color="danger" type="button" (click)="clearConfiguration()">
-        <ion-icon name="close-circle-outline" slot="start"></ion-icon>
-        Clear Configuration
-      </ion-button>
-      }
 
       <ion-button expand="block" fill="outline" color="medium" type="button" (click)="navigateToAbout()">
         <ion-icon name="information-circle" slot="start"></ion-icon>
         About
       </ion-button>
-    </div>
-  </form>
-
+      </div>
+    </form>
 </ion-content>

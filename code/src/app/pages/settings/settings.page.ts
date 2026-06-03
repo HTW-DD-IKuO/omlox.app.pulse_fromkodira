@@ -16,12 +16,14 @@ import {
   IonButton,
   IonIcon,
   IonText,
+  IonSelect,
+  IonSelectOption,
 } from '@ionic/angular/standalone'
 import { AlertController, ToastController } from '@ionic/angular'
-import { ConfigService, HeaderService, AuthService } from '../../services'
-import { OmloxConfig } from '../../models'
+import { ConfigService, HeaderService, AuthService, SettingsProfileService, WebSocketService, LocationTrackingService } from '../../services'
+import { OmloxConfig, SettingsProfile } from '../../models'
 import { addIcons } from 'ionicons'
-import { save, refresh, flask, informationCircle, closeCircleOutline, createOutline } from 'ionicons/icons'
+import { save, refresh, flask, informationCircle, closeCircleOutline, createOutline, add, trash } from 'ionicons/icons'
 
 @Component({
   selector: 'app-settings',
@@ -42,19 +44,30 @@ import { save, refresh, flask, informationCircle, closeCircleOutline, createOutl
     IonButton,
     IonIcon,
     IonText,
+    IonSelect,
+    IonSelectOption,
     ReactiveFormsModule,
   ],
 })
 export class SettingsPage {
   readonly configForm: FormGroup
-  readonly isConfigured = this.configService.isConfigured
   readonly isSaving = signal(false)
+  readonly isTesting = signal(false)
   readonly formValid = signal(false)
 
-  readonly providerId = computed(() => this.configService.getProviderId())
-  readonly trackableId = computed(() => this.configService.getTrackableId())
+  readonly profiles = this.profileService.profiles
+  readonly selectedProfileId = signal<string | null>(null)
+  readonly hasUnsavedChanges = signal(false)
 
-  readonly canSave = computed(() => this.formValid() && !this.isSaving())
+  readonly providerId = computed(() => {
+    const profile = this.getCurrentProfile()
+    return profile?.config.providerId || ''
+  })
+  
+  readonly trackableId = computed(() => {
+    const profile = this.getCurrentProfile()
+    return profile?.config.trackableId || ''
+  })
 
   constructor(
     private configService: ConfigService,
@@ -64,15 +77,23 @@ export class SettingsPage {
     public headerService: HeaderService,
     private authService: AuthService,
     private router: Router,
+    private profileService: SettingsProfileService,
+    private webSocketService: WebSocketService,
+    private locationTrackingService: LocationTrackingService,
   ) {
-    addIcons({ save, refresh, flask, informationCircle, closeCircleOutline, createOutline })
+    addIcons({ save, refresh, flask, informationCircle, closeCircleOutline, createOutline, add, trash })
 
     this.configForm = this.createForm()
-    this.loadCurrentConfig()
+    this.initializeSelectedProfile()
 
     // Subscribe to form validity changes
     this.configForm.statusChanges.subscribe((status) => {
       this.formValid.set(status === 'VALID')
+    })
+
+    // Subscribe to form value changes to track unsaved changes
+    this.configForm.valueChanges.subscribe(() => {
+      this.checkForUnsavedChanges()
     })
 
     // Set initial validity
@@ -81,35 +102,175 @@ export class SettingsPage {
 
   private createForm(): FormGroup {
     return this.formBuilder.group({
-      hubBaseUrl: ['', [Validators.required, this.urlValidator]],
-      websocketUrl: ['', [Validators.required, this.urlValidator]],
-      clientId: ['', [Validators.required, Validators.minLength(3)]],
-      clientSecret: ['', [Validators.required, Validators.minLength(8)]],
-      tokenEndpoint: ['', [Validators.required, this.urlValidator]],
+      hubBaseUrl: ['', [this.urlValidator]],
+      websocketUrl: ['', [this.urlValidator]],
+      clientId: ['', [Validators.minLength(3)]],
+      clientSecret: ['', [Validators.minLength(8)]],
+      tokenEndpoint: ['', [this.urlValidator]],
       providerName: ['', [Validators.minLength(3)]],
       trackableName: ['', [Validators.minLength(3)]],
     })
   }
 
-  private loadCurrentConfig(): void {
-    const currentConfig = this.configService.config()
-    if (currentConfig) {
-      this.configForm.patchValue({
-        hubBaseUrl: currentConfig.hubBaseUrl || '',
-        websocketUrl: currentConfig.websocketUrl || '',
-        clientId: currentConfig.clientId || '',
-        clientSecret: currentConfig.clientSecret || '',
-        tokenEndpoint: currentConfig.tokenEndpoint || '',
-        providerName: currentConfig.providerName || 'omloxPulse provider',
-        trackableName: currentConfig.trackableName || 'omloxPulse trackable',
-      })
-      this.formValid.set(this.configForm.valid)
+  private initializeSelectedProfile(): void {
+    const profiles = this.profiles()
+    const currentProfile = this.profileService.currentProfile()
+    
+    if (currentProfile && profiles.some(p => p.id === currentProfile.id)) {
+      // Restore the last selected profile if it exists
+      this.selectedProfileId.set(currentProfile.id)
+      this.loadProfileData(currentProfile)
+    } else {
+      // Select the first profile by default if no current profile or it doesn't exist
+      const firstProfile = profiles[0]
+      this.selectedProfileId.set(firstProfile.id)
+      this.profileService.setCurrentProfile(firstProfile.id)
+      this.loadProfileData(firstProfile)
     }
   }
 
-  async saveConfig(): Promise<void> {
-    if (!this.configForm.valid) {
-      await this.showInvalidFormAlert()
+  private getCurrentProfile(): SettingsProfile | null {
+    const profileId = this.selectedProfileId()
+    return profileId ? this.profileService.getProfileById(profileId) || null : null
+  }
+
+  async onProfileChange(event: any): Promise<void> {
+    const newProfileId = event.detail.value
+    
+    // Check for unsaved changes before switching
+    if (this.hasUnsavedChanges()) {
+      const shouldSave = await this.confirmSaveBeforeSwitch()
+      if (shouldSave === 'save') {
+        await this.saveProfile()
+      } else if (shouldSave === 'cancel') {
+        // Revert the select to current profile
+        const currentProfile = this.getCurrentProfile()
+        if (currentProfile) {
+          event.target.value = currentProfile.id
+        }
+        return
+      }
+      // If 'discard', continue with the switch
+    }
+
+    // Stop tracking if currently active before switching profiles
+    if (this.locationTrackingService.isTracking()) {
+      try {
+        await this.locationTrackingService.stopTracking()
+        await this.showSuccessToast('Tracking stopped due to profile change')
+      } catch (error) {
+        console.error('Error stopping tracking:', error)
+        // Continue with profile switch even if stopping tracking fails
+      }
+    }
+    
+    this.selectedProfileId.set(newProfileId)
+    this.profileService.setCurrentProfile(newProfileId)
+    
+    const profile = this.profileService.getProfileById(newProfileId)
+    if (profile) {
+      this.loadProfileData(profile)
+      this.switchWebSocketConnection(profile.config)
+    }
+  }
+
+  private loadProfileData(profile: SettingsProfile): void {
+    this.configForm.patchValue({
+      hubBaseUrl: profile.config.hubBaseUrl || '',
+      websocketUrl: profile.config.websocketUrl || '',
+      clientId: profile.config.clientId || '',
+      clientSecret: profile.config.clientSecret || '',
+      tokenEndpoint: profile.config.tokenEndpoint || '',
+      providerName: profile.config.providerName || 'omloxPulse provider',
+      trackableName: profile.config.trackableName || 'omloxPulse trackable',
+    })
+    this.formValid.set(this.configForm.valid)
+    this.hasUnsavedChanges.set(false) // Reset unsaved changes flag
+  }
+
+
+  private async switchWebSocketConnection(config: OmloxConfig): Promise<void> {
+    const wasConnected = this.webSocketService.isWebSocketConnected()
+    
+    if (wasConnected) {
+      this.webSocketService.disconnect()
+    }
+
+    // Update the config service
+    this.configService.saveConfig(config)
+
+    // Reconnect if it was previously connected
+    if (wasConnected && config.websocketUrl) {
+      this.webSocketService.connect()
+    }
+  }
+
+  async showCreateProfileDialog(): Promise<void> {
+    const alert = await this.alertController.create({
+      header: 'Create New Profile',
+      message: 'Enter a name for the new profile:',
+      inputs: [
+        {
+          name: 'profileName',
+          type: 'text',
+          placeholder: 'Profile name',
+          attributes: {
+            maxlength: 50,
+          },
+        },
+      ],
+      buttons: [
+        {
+          text: 'Cancel',
+          role: 'cancel',
+        },
+        {
+          text: 'Create',
+          handler: async (data) => {
+            const name = data.profileName?.trim()
+            if (!name) {
+              await this.showErrorAlert('Invalid Name', 'Please enter a valid profile name')
+              return false
+            }
+
+            try {
+              // Stop tracking if currently active before creating new profile
+              if (this.locationTrackingService.isTracking()) {
+                try {
+                  await this.locationTrackingService.stopTracking()
+                } catch (error) {
+                  console.error('Error stopping tracking:', error)
+                  // Continue with profile creation even if stopping tracking fails
+                }
+              }
+
+              const newProfile = this.profileService.createProfile(name)
+              this.selectedProfileId.set(newProfile.id)
+              // The profile service already sets it as current and persists it
+              this.loadProfileData(newProfile)
+              
+              const message = this.locationTrackingService.isTracking() ? 
+                `Profile "${name}" created successfully. Tracking was stopped.` :
+                `Profile "${name}" created successfully`
+              
+              await this.showSuccessToast(message)
+              return true
+            } catch (error) {
+              await this.showErrorAlert('Failed to create profile', error)
+              return false
+            }
+          },
+        },
+      ],
+    })
+
+    await alert.present()
+  }
+
+  async saveProfile(): Promise<void> {
+    const profileId = this.selectedProfileId()
+    if (!profileId) {
+      await this.showErrorAlert('No Profile Selected', 'Please select a profile to save')
       return
     }
 
@@ -117,73 +278,272 @@ export class SettingsPage {
 
     try {
       const formValue = this.configForm.value
-      const currentConfig = this.configService.config()
-      const providerId = currentConfig?.providerId || this.configService.getProviderId()
+      const currentProfile = this.getCurrentProfile()
       
       const config: OmloxConfig = {
-        ...currentConfig,
-        ...formValue,
-        providerId
+        hubBaseUrl: formValue.hubBaseUrl || '',
+        websocketUrl: formValue.websocketUrl || '',
+        clientId: formValue.clientId || '',
+        clientSecret: formValue.clientSecret || '',
+        tokenEndpoint: formValue.tokenEndpoint || '',
+        providerName: formValue.providerName || 'omloxPulse provider',
+        trackableName: formValue.trackableName || 'omloxPulse trackable',
+        providerId: currentProfile?.config.providerId || this.generateProviderId(),
+        trackableId: currentProfile?.config.trackableId || this.generateTrackableId(),
       }
+
+      // Update the profile
+      this.profileService.updateProfile(profileId, config)
       
+      // Update the config service
       this.configService.saveConfig(config)
 
-      // Test token validation after saving config
-      try {
-        await firstValueFrom(this.authService.getToken())
-        await this.showSuccessToast('Configuration saved and validated successfully')
-      } catch (tokenError) {
-        console.error('Token validation failed:', tokenError)
-        await this.showTokenValidationError(tokenError)
-      }
+      // Reset unsaved changes flag
+      this.hasUnsavedChanges.set(false)
+
+      await this.showSuccessToast('Profile saved successfully')
     } catch (error) {
-      await this.showErrorAlert('Failed to save configuration', error)
+      await this.showErrorAlert('Failed to save profile', error)
     } finally {
       this.isSaving.set(false)
     }
   }
 
-  resetToDefaults(): void {
-    this.configForm.reset({
-      hubBaseUrl: '',
-      websocketUrl: '',
-      clientId: '',
-      clientSecret: '',
-      tokenEndpoint: '',
-      providerName: 'omloxPulse provider',
-      trackableName: 'omloxPulse trackable',
+  private checkForUnsavedChanges(): void {
+    const currentProfile = this.getCurrentProfile()
+    if (!currentProfile) {
+      this.hasUnsavedChanges.set(false)
+      return
+    }
+
+    const formValue = this.configForm.value
+    const profileConfig = currentProfile.config
+
+    const hasChanges = 
+      formValue.hubBaseUrl !== (profileConfig.hubBaseUrl || '') ||
+      formValue.websocketUrl !== (profileConfig.websocketUrl || '') ||
+      formValue.clientId !== (profileConfig.clientId || '') ||
+      formValue.clientSecret !== (profileConfig.clientSecret || '') ||
+      formValue.tokenEndpoint !== (profileConfig.tokenEndpoint || '') ||
+      formValue.providerName !== (profileConfig.providerName || 'omloxPulse provider') ||
+      formValue.trackableName !== (profileConfig.trackableName || 'omloxPulse trackable')
+
+    this.hasUnsavedChanges.set(hasChanges)
+  }
+
+  private async confirmSaveBeforeSwitch(): Promise<'save' | 'discard' | 'cancel'> {
+    return new Promise((resolve) => {
+      this.alertController.create({
+        header: 'Unsaved Changes',
+        message: 'You have unsaved changes in the current profile. What would you like to do?',
+        buttons: [
+          {
+            text: 'Cancel',
+            role: 'cancel',
+            handler: () => resolve('cancel')
+          },
+          {
+            text: 'Discard Changes',
+            role: 'destructive',
+            handler: () => resolve('discard')
+          },
+          {
+            text: 'Save Changes',
+            handler: () => resolve('save')
+          }
+        ]
+      }).then(alert => alert.present())
     })
   }
 
-  loadDemoConfiguration(): void {
-    this.configForm.patchValue({
-      hubBaseUrl: 'https://demo.coriva.io/corivahub/v2',
-      websocketUrl: 'wss://demo.coriva.io/corivahub/v2/ws/socket',
-      clientId: 'demo-hub-client',
-      clientSecret: '',
-      tokenEndpoint: 'https://demo.coriva.io/idp/realms/rtls/protocol/openid-connect/token',
-      providerName: 'omloxPulse provider',
-      trackableName: 'omloxPulse trackable',
-    })
-    this.formValid.set(this.configForm.valid)
+  async testProfile(): Promise<void> {
+    const profileId = this.selectedProfileId()
+    if (!profileId) {
+      await this.showErrorAlert('No Profile Selected', 'Please select a profile to test')
+      return
+    }
+
+    this.isTesting.set(true)
+
+    try {
+      const formValue = this.configForm.value
+      const currentProfile = this.getCurrentProfile()
+      
+      const config: OmloxConfig = {
+        hubBaseUrl: formValue.hubBaseUrl || '',
+        websocketUrl: formValue.websocketUrl || '',
+        clientId: formValue.clientId || '',
+        clientSecret: formValue.clientSecret || '',
+        tokenEndpoint: formValue.tokenEndpoint || '',
+        providerName: formValue.providerName || 'omloxPulse provider',
+        trackableName: formValue.trackableName || 'omloxPulse trackable',
+        providerId: currentProfile?.config.providerId || this.generateProviderId(),
+        trackableId: currentProfile?.config.trackableId || this.generateTrackableId(),
+      }
+
+      // Step 1: Test authentication with progress feedback
+      await this.showToast('Testing authentication...', 'tertiary')
+      await this.testAuthentication(config)
+      
+      // Step 2: Test WebSocket connection with progress feedback
+      await this.showToast('Testing WebSocket connection...', 'tertiary')
+      await this.testWebSocketConnection(config)
+
+      await this.showToast('✓ Profile test completed successfully!', 'success')
+    } catch (error) {
+      console.error('Profile test failed:', error)
+      await this.showToast(`✗ Test failed: ${this.getErrorMessage(error)}`, 'danger')
+      await this.showTokenValidationError(error)
+    } finally {
+      this.isTesting.set(false)
+    }
   }
 
-  async clearConfiguration(): Promise<void> {
+  private async testAuthentication(config: OmloxConfig): Promise<void> {
+    // Temporarily save the config for testing
+    const originalConfig = this.configService.config()
+    this.configService.saveConfig(config)
+
+    try {
+      await firstValueFrom(this.authService.getToken())
+    } finally {
+      // Restore original config
+      if (originalConfig) {
+        this.configService.saveConfig(originalConfig)
+      }
+    }
+  }
+
+  private async testWebSocketConnection(config: OmloxConfig): Promise<void> {
+    return new Promise((resolve, reject) => {
+      const wasConnected = this.webSocketService.isWebSocketConnected()
+      const originalConfig = this.configService.config()
+      let timeoutId: any
+      let isResolved = false
+      
+      let cleanup = () => {
+        if (timeoutId) {
+          clearTimeout(timeoutId)
+        }
+        // Disconnect test connection
+        this.webSocketService.disconnect()
+        
+        // Restore original config and connection state
+        if (originalConfig) {
+          this.configService.saveConfig(originalConfig)
+          if (wasConnected) {
+            this.webSocketService.connect()
+          }
+        }
+      }
+
+      const handleResult = (success: boolean, error?: string) => {
+        if (isResolved) return
+        isResolved = true
+        
+        cleanup()
+        
+        if (success) {
+          resolve()
+        } else {
+          reject(new Error(error || 'WebSocket connection test failed'))
+        }
+      }
+
+      // Set up timeout (10 seconds max)
+      timeoutId = setTimeout(() => {
+        handleResult(false, 'WebSocket connection test timed out after 10 seconds')
+      }, 10000)
+
+      try {
+        // Disconnect existing connection
+        if (wasConnected) {
+          this.webSocketService.disconnect()
+        }
+
+        // Temporarily update config
+        this.configService.saveConfig(config)
+
+        // Monitor connection state changes
+        const checkConnection = () => {
+          const connectionState = this.webSocketService.connectionState()
+          
+          if (connectionState.status === 'connected') {
+            handleResult(true)
+          } else if (connectionState.status === 'error') {
+            handleResult(false, connectionState.error || 'WebSocket connection error')
+          } else if (connectionState.status === 'disconnected' && connectionState.error) {
+            handleResult(false, connectionState.error)
+          }
+        }
+
+        // Check initial state and set up polling
+        const pollInterval = setInterval(() => {
+          if (isResolved) {
+            clearInterval(pollInterval)
+            return
+          }
+          checkConnection()
+        }, 200) // Check every 200ms
+
+        // Cleanup polling when done
+        const originalCleanup = cleanup
+        cleanup = () => {
+          clearInterval(pollInterval)
+          originalCleanup()
+        }
+
+        // Try to connect
+        this.webSocketService.connect()
+        
+        // Initial check
+        setTimeout(checkConnection, 100)
+        
+      } catch (error) {
+        handleResult(false, `Failed to start WebSocket test: ${error}`)
+      }
+    })
+  }
+
+  async deleteCurrentProfile(): Promise<void> {
+    const profileId = this.selectedProfileId()
+    const currentProfile = this.getCurrentProfile()
+    
+    if (!profileId || !currentProfile) {
+      return
+    }
+
+    if (this.profiles().length <= 1) {
+      await this.showErrorAlert('Cannot Delete', 'Cannot delete the last profile')
+      return
+    }
+
     const alert = await this.alertController.create({
-      header: 'Clear Configuration',
-      message:
-        'Are you sure you want to clear all configuration? This will disconnect any active connections.',
+      header: 'Delete Profile',
+      message: `Are you sure you want to delete the profile "${currentProfile.name}"? This action cannot be undone.`,
       buttons: [
         {
           text: 'Cancel',
           role: 'cancel',
         },
         {
-          text: 'Clear',
+          text: 'Delete',
           role: 'destructive',
           handler: () => {
-            this.configService.clearConfig()
-            this.resetToDefaults()
+            try {
+              this.profileService.deleteProfile(profileId)
+              
+              // Select the first remaining profile
+              const remainingProfiles = this.profiles()
+              const nextProfile = remainingProfiles[0]
+              this.selectedProfileId.set(nextProfile.id)
+              this.profileService.setCurrentProfile(nextProfile.id)
+              this.loadProfileData(nextProfile)
+              
+              this.showSuccessToast(`Profile "${currentProfile.name}" deleted`)
+            } catch (error) {
+              this.showErrorAlert('Failed to delete profile', error)
+            }
           },
         },
       ],
@@ -236,7 +596,7 @@ export class SettingsPage {
 
   private urlValidator(control: any) {
     if (!control.value) {
-      return null
+      return null // Allow empty URLs
     }
 
     try {
@@ -248,7 +608,6 @@ export class SettingsPage {
   }
 
   private async showSuccessToast(message: string): Promise<void> {
-    // Check if tab bar exists (only on main tab pages)
     const tabBarExists = document.getElementById('main-tab-bar')
 
     const toast = await this.toastController.create({
@@ -259,6 +618,43 @@ export class SettingsPage {
       ...(tabBarExists && { positionAnchor: 'main-tab-bar' }),
     })
     await toast.present()
+  }
+
+  private async showToast(message: string, color: 'success' | 'danger' | 'warning' | 'tertiary' = 'success'): Promise<void> {
+    const tabBarExists = document.getElementById('main-tab-bar')
+
+    const toast = await this.toastController.create({
+      message,
+      duration: color === 'tertiary' ? 1500 : 3000, // Shorter duration for progress messages
+      color,
+      position: 'bottom',
+      ...(tabBarExists && { positionAnchor: 'main-tab-bar' }),
+    })
+    await toast.present()
+  }
+
+  private getErrorMessage(error: any): string {
+    if (typeof error === 'string') {
+      return error
+    }
+    
+    if (error?.message) {
+      return error.message
+    }
+    
+    if (error?.error?.error_description) {
+      return error.error.error_description
+    }
+    
+    if (error?.error?.message) {
+      return error.error.message
+    }
+    
+    if (error?.status) {
+      return `HTTP ${error.status} error`
+    }
+    
+    return 'An unexpected error occurred'
   }
 
   private async showErrorAlert(title: string, error: any): Promise<void> {
@@ -284,27 +680,24 @@ export class SettingsPage {
       message = 'Invalid client credentials. Please verify your Client ID and Client Secret.'
     } else if (error?.error?.error === 'invalid_grant') {
       message = 'Invalid grant type or credentials. Please check your authentication settings.'
+    } else if (error?.message?.includes('WebSocket')) {
+      message = 'WebSocket connection failed. Please check your WebSocket URL and network connectivity.'
     }
 
     const alert = await this.alertController.create({
-      header: 'Authentication Failed',
+      header: 'Test Failed',
       message,
-      buttons: [
-        {
-          text: 'OK',
-          role: 'cancel',
-        },
-      ],
+      buttons: ['OK'],
     })
     await alert.present()
   }
 
-  private async showInvalidFormAlert(): Promise<void> {
-    const alert = await this.alertController.create({
-      header: 'Invalid Configuration',
-      message: 'Please correct the errors in the form before saving.',
-      buttons: ['OK'],
-    })
-    await alert.present()
+  private generateProviderId(): string {
+    const randomDigits = () => Math.floor(Math.random() * 1000).toString().padStart(3, '0')
+    return `${randomDigits()}-${randomDigits()}`
+  }
+
+  private generateTrackableId(): string {
+    return crypto.randomUUID()
   }
 }

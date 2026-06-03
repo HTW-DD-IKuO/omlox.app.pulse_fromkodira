@@ -30,3 +30,29 @@ ion-input.ion-invalid {
 form {
   padding-bottom: 16px;
 }
+
+.profile-header {
+  display: flex;
+  align-items: center;
+  padding: 16px 16px 8px 16px;
+  border-bottom: 1px solid var(--ion-color-light);
+  margin-bottom: 16px;
+}
+
+.profile-selector {
+  flex: 1;
+  margin-right: 12px;
+}
+
+.profile-selector ion-select {
+  font-size: 1.2rem;
+  font-weight: 500;
+}
+
+.add-profile-btn {
+  --color: var(--ion-color-primary);
+  --border-radius: 50%;
+  width: 36px;
+  height: 36px;
+}
+

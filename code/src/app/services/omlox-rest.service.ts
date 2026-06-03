@@ -1,6 +1,7 @@
 import { Injectable, signal, effect } from '@angular/core'
 import { Observable, throwError, of } from 'rxjs'
 import { catchError, switchMap, tap, map } from 'rxjs/operators'
+import { HttpErrorResponse } from '@angular/common/http'
 import { Position } from '../models'
 import { ConfigService } from './config.service'
 import { AuthService } from './auth.service'
@@ -47,7 +48,22 @@ export class OmloxRestService {
         this.providersService.setBearerToken(token)
         this.trackablesService.setBearerToken(token)
       }),
-      switchMap(() => operation())
+      switchMap(() => operation().pipe(
+        catchError((error) => {
+          // Handle OMLOX library errors and convert them to standard HttpErrorResponse format
+          if (error?.message?.includes('Not found') || error?.message?.includes('404')) {
+            const httpError = new HttpErrorResponse({
+              status: 404,
+              statusText: 'Not Found',
+              error: error?.error || error?.message || 'Not found',
+              url: error?.url
+            })
+            return throwError(() => httpError)
+          }
+          // Re-throw other errors as-is
+          return throwError(() => error)
+        })
+      ))
     )
   }
 
@@ -150,34 +166,35 @@ export class OmloxRestService {
   // Location Provider Management
 
   getLocationProvider(providerId: string): Observable<LocationProvider | null> {
+    console.log(`Trying to get location provider ${providerId} from omlox hub`)
     return this.withAuthentication(() =>
-      this.providersService.getProvider(providerId).pipe(
-        catchError((error) => {
-          console.log(`Error getting provider ${providerId}:`, error)
-          console.log(`Error status:`, error?.status)
-          console.log(`Error message:`, error?.message)
-          
-          // Check for 404 status in HttpErrorResponse
-          if (error?.status === 404 || error?.message?.includes('404') || error?.message?.includes('Not found')) {
-            console.log(`Provider ${providerId} not found (404), returning null`)
-            return of(null)
-          }
-          console.error(`Unexpected error getting provider ${providerId}:`, error)
-          return throwError(() => error)
-        }),
-      ),
+      this.providersService.getProvider(providerId)
+    ).pipe(
+      tap((provider) => {
+        if (provider) {
+          console.log(`Found location provider ${providerId} on omlox hub`)
+        }
+      }),
+      catchError((error) => {
+        if (error?.status === 404) {
+          console.log(`Could not find location provider ${providerId} on omlox hub`)
+          return of(null)
+        }
+        console.error(`Error getting location provider ${providerId}:`, error)
+        return throwError(() => error)
+      }),
     )
   }
 
   createLocationProvider(provider: LocationProvider): Observable<LocationProvider> {
-    console.log('Creating location provider:', provider)
+    console.log(`Trying to create location provider ${provider.id} on omlox hub`)
     return this.withAuthentication(() =>
       this.providersService.createProvider(provider).pipe(
         tap((createdProvider) => {
-          console.log('Location provider created successfully:', createdProvider)
+          console.log(`Successfully created location provider ${provider.id} on omlox hub`)
         }),
         catchError((error) => {
-          console.error('Failed to create location provider:', error)
+          console.error(`Failed to create location provider ${provider.id}:`, error)
           return throwError(() => error)
         })
       )
@@ -185,8 +202,17 @@ export class OmloxRestService {
   }
 
   updateLocationProvider(providerId: string, provider: LocationProvider): Observable<LocationProvider> {
+    console.log(`Trying to update location provider ${providerId} on omlox hub`)
     return this.withAuthentication(() =>
       this.providersService.updateProvider(providerId, provider)
+    ).pipe(
+      tap((updatedProvider) => {
+        console.log(`Successfully updated location provider ${providerId} on omlox hub`)
+      }),
+      catchError((error) => {
+        console.error(`Failed to update location provider ${providerId}:`, error)
+        return throwError(() => error)
+      })
     )
   }
 
@@ -199,45 +225,45 @@ export class OmloxRestService {
   // Trackable Management
 
   getTrackable(trackableId: string): Observable<Trackable | null> {
+    console.log(`Trying to get trackable ${trackableId} from omlox hub`)
     return this.withAuthentication(() =>
-      this.trackablesService.getTrackable(trackableId).pipe(
-        catchError((error) => {
-          console.log(`Error getting trackable ${trackableId}:`, error)
-          console.log(`Error status:`, error?.status)
-          console.log(`Error message:`, error?.message)
-          
-          // Check for 404 status in HttpErrorResponse
-          if (error?.status === 404 || error?.message?.includes('404') || error?.message?.includes('Not found')) {
-            console.log(`Trackable ${trackableId} not found (404), returning null`)
-            return of(null)
-          }
-          console.error(`Unexpected error getting trackable ${trackableId}:`, error)
-          return throwError(() => error)
-        }),
-      ),
+      this.trackablesService.getTrackable(trackableId)
+    ).pipe(
+      tap((trackable) => {
+        if (trackable) {
+          console.log(`Found trackable ${trackableId} on omlox hub`)
+        }
+      }),
+      catchError((error) => {
+        if (error?.status === 404 || error?.message?.includes('404') || error?.message?.includes('Not found')) {
+          console.log(`Could not find trackable ${trackableId} on omlox hub`)
+          return of(null)
+        }
+        console.error(`Error getting trackable ${trackableId}:`, error)
+        return throwError(() => error)
+      }),
     )
   }
 
   createTrackable(trackable: Trackable): Observable<Trackable> {
-    console.log('Creating trackable:', trackable)
+    console.log(`Trying to create trackable ${trackable.id} on omlox hub`)
     return this.withAuthentication(() =>
       this.trackablesService.createTrackable(trackable).pipe(
         switchMap((createdTrackable) => {
-          console.log('Trackable creation response:', createdTrackable)
-          
           // WORKAROUND: The Coriva hub sends no response body when creating trackables,
           // causing the client library to return null even though creation was successful.
           // This is a hub implementation issue where the hub doesn't send a response body.
           // Since we provide our own UUID, we can return the original trackable object with the ID.
           if (!createdTrackable && trackable.id) {
-            console.log('Hub returned no response body (null), using provided trackable with pre-generated ID')
+            console.log(`Successfully created trackable ${trackable.id} on omlox hub (using workaround for missing response body)`)
             return of(trackable)
           }
           
+          console.log(`Successfully created trackable ${trackable.id} on omlox hub`)
           return of(createdTrackable)
         }),
         catchError((error) => {
-          console.error('Failed to create trackable:', error)
+          console.error(`Failed to create trackable ${trackable.id}:`, error)
           return throwError(() => error)
         })
       )
@@ -245,8 +271,17 @@ export class OmloxRestService {
   }
 
   updateTrackable(trackableId: string, trackable: Trackable): Observable<Trackable> {
+    console.log(`Trying to update trackable ${trackableId} on omlox hub`)
     return this.withAuthentication(() =>
       this.trackablesService.updateTrackable(trackableId, trackable)
+    ).pipe(
+      tap((updatedTrackable) => {
+        console.log(`Successfully updated trackable ${trackableId} on omlox hub`)
+      }),
+      catchError((error) => {
+        console.error(`Failed to update trackable ${trackableId}:`, error)
+        return throwError(() => error)
+      })
     )
   }
 
@@ -273,24 +308,24 @@ export class OmloxRestService {
   // Enhanced Provider/Trackable Management Methods
 
   ensureLocationProviderExists(providerId: string, providerName: string): Observable<LocationProvider> {
-    console.log(`Checking if location provider exists: ${providerId}`)
+    console.log(`Ensuring location provider ${providerId} exists on omlox hub`)
     return this.getLocationProvider(providerId).pipe(
       switchMap((existingProvider) => {
         if (existingProvider) {
-          console.log('Location provider found, checking if update needed')
+          console.log(`Location provider ${providerId} already exists on omlox hub`)
           // Check if name needs updating
           if (existingProvider.name !== providerName) {
-            console.log(`Updating provider name from "${existingProvider.name}" to "${providerName}"`)
+            console.log(`Location provider ${providerId} name needs updating from "${existingProvider.name}" to "${providerName}"`)
             return this.updateLocationProvider(providerId, {
               ...existingProvider,
               name: providerName
             })
           }
-          console.log('Location provider exists and name matches')
+          console.log(`Location provider ${providerId} is up to date`)
           return of(existingProvider)
         } else {
-          console.log(`Location provider not found, creating new provider with ID: ${providerId}`)
           // Create new provider
+          console.log(`Location provider ${providerId} does not exist, creating new one`)
           const newProvider: LocationProvider = {
             id: providerId,
             type: 'virtual',
@@ -303,18 +338,17 @@ export class OmloxRestService {
   }
 
   ensureTrackableExists(trackableName: string, providerId: string, trackableId: string): Observable<Trackable> {
-    console.log(`Ensuring trackable exists: ${trackableName}, provider: ${providerId}, trackableId: ${trackableId}`)
-    console.log(`Checking existing trackable: ${trackableId}`)
+    console.log(`Ensuring trackable ${trackableId} exists on omlox hub`)
     return this.getTrackable(trackableId).pipe(
       switchMap((existingTrackable) => {
         if (existingTrackable) {
-          console.log('Existing trackable found, checking if update needed')
+          console.log(`Trackable ${trackableId} already exists on omlox hub`)
           // Check if name needs updating or provider assignment
           const needsUpdate = existingTrackable.name !== trackableName
           const hasProvider = existingTrackable.location_providers?.includes(providerId)
           
           if (needsUpdate || !hasProvider) {
-            console.log('Updating existing trackable')
+            console.log(`Trackable ${trackableId} needs updating (name: ${needsUpdate}, provider: ${!hasProvider})`)
             const updatedTrackable: Trackable = {
               ...existingTrackable,
               name: trackableName,
@@ -324,10 +358,10 @@ export class OmloxRestService {
             }
             return this.updateTrackable(trackableId, updatedTrackable)
           }
-          console.log('Existing trackable is up to date')
+          console.log(`Trackable ${trackableId} is up to date`)
           return of(existingTrackable)
         } else {
-          console.log('Existing trackable not found, creating new one with pre-generated ID')
+          console.log(`Trackable ${trackableId} does not exist, creating new one`)
           return this.createNewTrackable(trackableName, providerId, trackableId)
         }
       })
@@ -335,14 +369,12 @@ export class OmloxRestService {
   }
 
   private createNewTrackable(trackableName: string, providerId: string, trackableId: string): Observable<Trackable> {
-    console.log(`Creating new trackable: ${trackableName} with provider: ${providerId} and ID: ${trackableId}`)
     const newTrackable: Partial<Trackable> = {
       id: trackableId,
       type: TrackableType.VIRTUAL,
       name: trackableName,
       location_providers: [providerId]
     }
-    console.log('New trackable object:', newTrackable)
     return this.createTrackable(newTrackable as Trackable)
   }
 }

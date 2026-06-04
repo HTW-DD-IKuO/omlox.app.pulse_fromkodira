@@ -1,218 +1,220 @@
 <ion-header [translucent]="true">
-  <ion-toolbar>
-    <ion-buttons slot="start">
-      <ion-back-button defaultHref="/tabs/events"></ion-back-button>
-    </ion-buttons>
-    <ion-title>Event Detail</ion-title>
-    <ion-button slot="end" fill="clear" size="small" (click)="headerService.showConnectionStatus()">
-      <ion-icon [name]="headerService.connectionIcon()"></ion-icon>
-    </ion-button>
-  </ion-toolbar>
+    <ion-toolbar>
+        <ion-buttons slot="start">
+            <ion-back-button defaultHref="/tabs/events"></ion-back-button>
+        </ion-buttons>
+        <ion-title>Event Detail</ion-title>
+        <ion-button slot="end" fill="clear" size="small" (click)="headerService.showConnectionStatus()">
+            <ion-icon [name]="headerService.connectionIcon()"></ion-icon>
+        </ion-button>
+    </ion-toolbar>
 </ion-header>
 
 <ion-content [fullscreen]="true">
-  @if (event(); as eventData) {
+    @if (event(); as eventData) {
 
-  <!-- View Mode Selector -->
-  <div class="view-selector">
-    <ion-segment [value]="viewMode()" (ionChange)="switchView($event)">
-      <ion-segment-button value="structured">
-        <ion-label>Structured</ion-label>
-      </ion-segment-button>
-      <ion-segment-button value="raw">
-        <ion-label>Raw JSON</ion-label>
-      </ion-segment-button>
-    </ion-segment>
-  </div>
+    <!-- View Mode Selector -->
+    <div class="view-selector">
+        <ion-segment [value]="viewMode()" (ionChange)="switchView($event)">
+            <ion-segment-button value="structured">
+                <ion-label>Structured</ion-label>
+            </ion-segment-button>
+            <ion-segment-button value="raw">
+                <ion-label>Raw JSON</ion-label>
+            </ion-segment-button>
+        </ion-segment>
+    </div>
 
-  <!-- Structured View -->
-  @if (viewMode() === 'structured') {
+    <!-- Structured View -->
+    @if (viewMode() === 'structured') {
 
-  <!-- Event Header -->
-  <ion-card>
-    <ion-card-header>
-      <ion-card-title> {{ formatTimestamp(eventData.timestamp) }} </ion-card-title>
-    </ion-card-header>
-    <ion-card-content>
-      <ion-item lines="none">
-        <ion-label>
-          <h3>Event Type</h3>
-          <p>
-            <ion-text [color]="getEventTypeColor(eventData.event)"> {{ eventData.event }} </ion-text>
-          </p>
-        </ion-label>
-      </ion-item>
+    <!-- Event Header -->
+    <ion-card>
+        <ion-card-header>
+            <ion-card-title> {{ formatTimestamp(eventData.timestamp) }} </ion-card-title>
+        </ion-card-header>
+        <ion-card-content>
+            <ion-item lines="none">
+                <ion-label>
+                    <h3>Event Type</h3>
+                    <p>
+                        <ion-text [color]="getEventTypeColor(eventData.event)">
+                            {{ eventData.event }}
+                        </ion-text>
+                    </p>
+                </ion-label>
+            </ion-item>
 
-      @if (hasTopicProperty(eventData)) {
-      <ion-item lines="none">
-        <ion-label>
-          <h3>Topic</h3>
-          <p>{{ eventData.topic }}</p>
-        </ion-label>
-      </ion-item>
-      } @if (hasSubscriptionIdProperty(eventData)) {
-      <ion-item lines="none">
-        <ion-label>
-          <h3>Subscription ID</h3>
-          <p>{{ eventData.subscription_id }}</p>
-        </ion-label>
-        @if (eventData.color) {
-        <div class="color-indicator" [style.background-color]="eventData.color" slot="end"></div>
-        }
-      </ion-item>
-      }
-    </ion-card-content>
-  </ion-card>
+            @if (hasTopicProperty(eventData)) {
+            <ion-item lines="none">
+                <ion-label>
+                    <h3>Topic</h3>
+                    <p>{{ eventData.topic }}</p>
+                </ion-label>
+            </ion-item>
+            } @if (hasSubscriptionIdProperty(eventData)) {
+            <ion-item lines="none">
+                <ion-label>
+                    <h3>Subscription ID</h3>
+                    <p>{{ eventData.subscription_id }}</p>
+                </ion-label>
+                @if (eventData.color) {
+                <div class="color-indicator" [style.background-color]="eventData.color" slot="end"></div>
+                }
+            </ion-item>
+            }
+        </ion-card-content>
+    </ion-card>
 
-  <!-- Event-specific content -->
-  @switch (eventData.event) { @case ('error') { @if (eventData.rawMessage.event === 'error') {
-  <ion-card color="danger">
-    <ion-card-header>
-      <ion-card-title>Error Details</ion-card-title>
-    </ion-card-header>
-    <ion-card-content>
-      <ion-item lines="none">
-        <ion-label>
-          <h3>Description</h3>
-          <p>{{ eventData.rawMessage.description }}</p>
-        </ion-label>
-        <ion-button
-          fill="clear"
-          size="small"
-          slot="end"
-          class="copy-button"
-          (click)="clipboardService.copyToClipboard(eventData.rawMessage.description, 'Description')">
-          <ion-icon name="copy" slot="icon-only"></ion-icon>
-        </ion-button>
-      </ion-item>
-      <ion-item lines="none">
-        <ion-label>
-          <h3>Error Code</h3>
-          <p>{{ eventData.rawMessage.code }}</p>
-        </ion-label>
-        <ion-button
-          fill="clear"
-          size="small"
-          slot="end"
-          class="copy-button"
-          (click)="clipboardService.copyToClipboard(eventData.rawMessage.code.toString(), 'Error Code')">
-          <ion-icon name="copy" slot="icon-only"></ion-icon>
-        </ion-button>
-      </ion-item>
-    </ion-card-content>
-  </ion-card>
-  } } @case ('message') { @if (isMessageEvent(eventData) && structuredFields().length > 0) {
+    <!-- Event-specific content -->
+    @switch (eventData.event) { @case ('error') { @if (eventData.rawMessage.event === 'error') {
+    <ion-card color="danger">
+        <ion-card-header>
+            <ion-card-title>Error Details</ion-card-title>
+        </ion-card-header>
+        <ion-card-content>
+            <ion-item lines="none">
+                <ion-label>
+                    <h3>Description</h3>
+                    <p>{{ eventData.rawMessage.description }}</p>
+                </ion-label>
+                <ion-button
+                    fill="clear"
+                    size="small"
+                    slot="end"
+                    class="copy-button"
+                    (click)="clipboardService.copyToClipboard(eventData.rawMessage.description, 'Description')">
+                    <ion-icon name="copy" slot="icon-only"></ion-icon>
+                </ion-button>
+            </ion-item>
+            <ion-item lines="none">
+                <ion-label>
+                    <h3>Error Code</h3>
+                    <p>{{ eventData.rawMessage.code }}</p>
+                </ion-label>
+                <ion-button
+                    fill="clear"
+                    size="small"
+                    slot="end"
+                    class="copy-button"
+                    (click)="clipboardService.copyToClipboard(eventData.rawMessage.code.toString(), 'Error Code')">
+                    <ion-icon name="copy" slot="icon-only"></ion-icon>
+                </ion-button>
+            </ion-item>
+        </ion-card-content>
+    </ion-card>
+    } } @case ('message') { @if (isMessageEvent(eventData) && structuredFields().length > 0) {
 
-  <!-- Structured Message Data -->
-  <ion-card>
-    <ion-card-header>
-      <ion-card-title>{{ eventData.topic }}</ion-card-title>
-    </ion-card-header>
-    <ion-card-content>
-      <ion-item lines="inset" class="structured-field">
-        <ion-label>
-          <h3>Items Count</h3>
-          <p>{{ eventData.payload.length }}</p>
-        </ion-label>
-        <ion-button
-          fill="clear"
-          size="small"
-          slot="end"
-          class="copy-button"
-          (click)="clipboardService.copyToClipboard(eventData.payload.length.toString(), 'Items Count')">
-          <ion-icon name="copy" slot="icon-only"></ion-icon>
-        </ion-button>
-      </ion-item>
+    <!-- Structured Message Data -->
+    <ion-card>
+        <ion-card-header>
+            <ion-card-title>{{ eventData.topic }}</ion-card-title>
+        </ion-card-header>
+        <ion-card-content>
+            <ion-item lines="inset" class="structured-field">
+                <ion-label>
+                    <h3>Items Count</h3>
+                    <p>{{ eventData.payload.length }}</p>
+                </ion-label>
+                <ion-button
+                    fill="clear"
+                    size="small"
+                    slot="end"
+                    class="copy-button"
+                    (click)="clipboardService.copyToClipboard(eventData.payload.length.toString(), 'Items Count')">
+                    <ion-icon name="copy" slot="icon-only"></ion-icon>
+                </ion-button>
+            </ion-item>
 
-      <!-- Structured Fields Table -->
-      @for (field of structuredFields(); track field.key) {
-      <ion-item lines="inset" class="structured-field">
-        <ion-label>
-          <h3>{{ field.key }}</h3>
-          <p>{{ truncateValue(field.value) }}</p>
-        </ion-label>
-        <ion-button
-          fill="clear"
-          size="small"
-          slot="end"
-          class="copy-button"
-          (click)="copyFieldToClipboard(field)">
-          <ion-icon name="copy" slot="icon-only"></ion-icon>
-        </ion-button>
-      </ion-item>
-      }
-    </ion-card-content>
-  </ion-card>
+            <!-- Structured Fields Table -->
+            @for (field of structuredFields(); track field.key) {
+            <ion-item lines="inset" class="structured-field">
+                <ion-label>
+                    <h3>{{ field.key }}</h3>
+                    <p>{{ truncateValue(field.value) }}</p>
+                </ion-label>
+                <ion-button
+                    fill="clear"
+                    size="small"
+                    slot="end"
+                    class="copy-button"
+                    (click)="copyFieldToClipboard(field)">
+                    <ion-icon name="copy" slot="icon-only"></ion-icon>
+                </ion-button>
+            </ion-item>
+            }
+        </ion-card-content>
+    </ion-card>
 
-  } @else if (eventData.rawMessage.event === 'message' && eventData.rawMessage.payload) {
-  <!-- Fallback for unsupported message types -->
-  <ion-card>
-    <ion-card-header>
-      <ion-card-title>Message Payload</ion-card-title>
-    </ion-card-header>
-    <ion-card-content>
-      <ion-item lines="inset" class="structured-field">
-        <ion-label>
-          <h3>Items Count</h3>
-          <p>{{ eventData.rawMessage.payload.length }}</p>
-        </ion-label>
-        <ion-button
-          fill="clear"
-          size="small"
-          slot="end"
-          class="copy-button"
-          (click)="clipboardService.copyToClipboard(eventData.rawMessage.payload.length.toString(), 'Items Count')">
-          <ion-icon name="copy" slot="icon-only"></ion-icon>
-        </ion-button>
-      </ion-item>
-      @if (eventData.rawMessage.payload.length > 0) {
-      <ion-text>
-        <h4>Sample Data:</h4>
-        <pre class="json-preview">{{ formatJson(eventData.rawMessage.payload[0]) }}</pre>
-      </ion-text>
-      }
-    </ion-card-content>
-  </ion-card>
-  } } @default {
-  <!-- Default structured view for subscribed/unsubscribed -->
-  <ion-card>
-    <ion-card-header>
-      <ion-card-title>Event Information</ion-card-title>
-    </ion-card-header>
-    <ion-card-content>
-      <ion-text>
-        <p>{{ eventData.event }} event processed successfully.</p>
-      </ion-text>
-    </ion-card-content>
-  </ion-card>
-  } } }
+    } @else if (eventData.rawMessage.event === 'message' && eventData.rawMessage.payload) {
+    <!-- Fallback for unsupported message types -->
+    <ion-card>
+        <ion-card-header>
+            <ion-card-title>Message Payload</ion-card-title>
+        </ion-card-header>
+        <ion-card-content>
+            <ion-item lines="inset" class="structured-field">
+                <ion-label>
+                    <h3>Items Count</h3>
+                    <p>{{ eventData.rawMessage.payload.length }}</p>
+                </ion-label>
+                <ion-button
+                    fill="clear"
+                    size="small"
+                    slot="end"
+                    class="copy-button"
+                    (click)="clipboardService.copyToClipboard(eventData.rawMessage.payload.length.toString(), 'Items Count')">
+                    <ion-icon name="copy" slot="icon-only"></ion-icon>
+                </ion-button>
+            </ion-item>
+            @if (eventData.rawMessage.payload.length > 0) {
+            <ion-text>
+                <h4>Sample Data:</h4>
+                <pre class="json-preview">{{ formatJson(eventData.rawMessage.payload[0]) }}</pre>
+            </ion-text>
+            }
+        </ion-card-content>
+    </ion-card>
+    } } @default {
+    <!-- Default structured view for subscribed/unsubscribed -->
+    <ion-card>
+        <ion-card-header>
+            <ion-card-title>Event Information</ion-card-title>
+        </ion-card-header>
+        <ion-card-content>
+            <ion-text>
+                <p>{{ eventData.event }} event processed successfully.</p>
+            </ion-text>
+        </ion-card-content>
+    </ion-card>
+    } } }
 
-  <!-- Raw JSON View -->
-  @if (viewMode() === 'raw') {
-  <ion-card>
-    <ion-card-header>
-      <!-- Flex container to keep title and button on the same line -->
-      <div class="title-container">
-        <ion-card-title>Raw JSON Message</ion-card-title>
-        <ion-button fill="clear" size="small" class="copy-button" (click)="copyToClipboard()">
-          <ion-icon name="copy" slot="icon-only"></ion-icon>
-        </ion-button>
-      </div>
-    </ion-card-header>
-    <ion-card-content>
-      <pre class="json-content">{{ formatJson(eventData.rawMessage) }}</pre>
-    </ion-card-content>
-  </ion-card>
-  } } @else {
+    <!-- Raw JSON View -->
+    @if (viewMode() === 'raw') {
+    <ion-card>
+        <ion-card-header>
+            <!-- Flex container to keep title and button on the same line -->
+            <div class="title-container">
+                <ion-card-title>Raw JSON Message</ion-card-title>
+                <ion-button fill="clear" size="small" class="copy-button" (click)="copyToClipboard()">
+                    <ion-icon name="copy" slot="icon-only"></ion-icon>
+                </ion-button>
+            </div>
+        </ion-card-header>
+        <ion-card-content>
+            <pre class="json-content">{{ formatJson(eventData.rawMessage) }}</pre>
+        </ion-card-content>
+    </ion-card>
+    } } @else {
 
-  <!-- No Event Data -->
-  <div class="error-state">
-    <ion-text>
-      <h3>Event Not Found</h3>
-      <p>The requested event data is not available.</p>
-    </ion-text>
-    <ion-button (click)="goBack()" color="primary"> Go Back </ion-button>
-  </div>
+    <!-- No Event Data -->
+    <div class="error-state">
+        <ion-text>
+            <h3>Event Not Found</h3>
+            <p>The requested event data is not available.</p>
+        </ion-text>
+        <ion-button (click)="goBack()" color="primary"> Go Back </ion-button>
+    </div>
 
-  }
+    }
 </ion-content>

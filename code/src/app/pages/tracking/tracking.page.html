@@ -1,142 +1,134 @@
 <ion-header [translucent]="true">
-  <ion-toolbar>
-    <div class="toolbar-center">
-      <img alt="omlox" class="logo-image" />
-    </div>
-    <ion-button slot="end" fill="clear" size="small" (click)="headerService.showConnectionStatus()">
-      <ion-icon [name]="headerService.connectionIcon()"></ion-icon>
-    </ion-button>
-  </ion-toolbar>
+    <ion-toolbar>
+        <div class="toolbar-center">
+            <img alt="omlox" class="logo-image" />
+        </div>
+        <ion-button slot="end" fill="clear" size="small" (click)="headerService.showConnectionStatus()">
+            <ion-icon [name]="headerService.connectionIcon()"></ion-icon>
+        </ion-button>
+    </ion-toolbar>
 </ion-header>
 
 <ion-content [fullscreen]="true">
-  <!-- Permission Warning Banner -->
-  <app-permissions-banner></app-permissions-banner>
+    <!-- Permission Warning Banner -->
+    <app-permissions-banner></app-permissions-banner>
 
-  <!-- Network Status -->
-  @if (!isNetworkAvailable()) {
-  <ion-card color="medium">
-    <ion-card-content>
-      <ion-icon name="cloud-offline"></ion-icon>
-      Device is offline. GPS tracking will continue but uploads are paused.
-    </ion-card-content>
-  </ion-card>
-  }
+    <!-- Network Status -->
+    @if (!isNetworkAvailable()) {
+    <ion-card color="medium">
+        <ion-card-content>
+            <ion-icon name="cloud-offline"></ion-icon>
+            Device is offline. GPS tracking will continue but uploads are paused.
+        </ion-card-content>
+    </ion-card>
+    }
 
-  <!-- Error Display -->
-  @if (uploadError()) {
-  <ion-card color="danger">
-    <ion-card-header>
-      <ion-card-title>
-        <ion-icon name="alert-circle"></ion-icon>
-        Error
-      </ion-card-title>
-    </ion-card-header>
-    <ion-card-content>
-      {{ uploadError() }}
-      <ion-button fill="clear" color="light" (click)="clearError()"> Dismiss </ion-button>
-    </ion-card-content>
-  </ion-card>
-  }
+    <!-- Error Display -->
+    @if (uploadError()) {
+    <ion-card color="danger">
+        <ion-card-header>
+            <ion-card-title>
+                <ion-icon name="alert-circle"></ion-icon>
+                Error
+            </ion-card-title>
+        </ion-card-header>
+        <ion-card-content>
+            {{ uploadError() }}
+            <ion-button fill="clear" color="light" (click)="clearError()"> Dismiss </ion-button>
+        </ion-card-content>
+    </ion-card>
+    }
 
-  <!-- Device & Provider Information -->
-  <ion-card>
-    <ion-card-header>
-      <ion-card-title>
-        Device Information
-      </ion-card-title>
-    </ion-card-header>
-    <ion-card-content>
-      <div class="info-grid">
-        <div class="info-item">
-          <label>Provider Name</label>
-          <span>{{ providerName() || 'Not configured' }}</span>
-        </div>
-        <div class="info-item">
-          <label>Provider ID</label>
-          <span>{{ providerId() || 'Not available' }}</span>
-        </div>
-        <div class="info-item">
-          <label>Trackable Name</label>
-          <span>{{ trackableName() || 'Not configured' }}</span>
-        </div>
-        @if (trackableId()) {
-        <div class="info-item">
-          <label>Trackable ID</label>
-          <span>{{ trackableId() }}</span>
-        </div>
-        }
-      </div>
-    </ion-card-content>
-  </ion-card>
+    <!-- Device & Provider Information -->
+    <ion-card>
+        <ion-card-header>
+            <ion-card-title> Device Information </ion-card-title>
+        </ion-card-header>
+        <ion-card-content>
+            <div class="info-grid">
+                <div class="info-item">
+                    <label>Provider Name</label>
+                    <span>{{ providerName() || 'Not configured' }}</span>
+                </div>
+                <div class="info-item">
+                    <label>Provider ID</label>
+                    <span>{{ providerId() || 'Not available' }}</span>
+                </div>
+                <div class="info-item">
+                    <label>Trackable Name</label>
+                    <span>{{ trackableName() || 'Not configured' }}</span>
+                </div>
+                @if (trackableId()) {
+                <div class="info-item">
+                    <label>Trackable ID</label>
+                    <span>{{ trackableId() }}</span>
+                </div>
+                }
+            </div>
+        </ion-card-content>
+    </ion-card>
 
-  <!-- Current Position -->
-  <ion-card>
-    <ion-card-header>
-      <ion-card-title>
-        Current Position
-      </ion-card-title>
-    </ion-card-header>
-    <ion-card-content>
-      <ion-text>
-        <h3>{{ coordinatesDisplay() }}</h3>
-      </ion-text>
-    </ion-card-content>
-  </ion-card>
+    <!-- Current Position -->
+    <ion-card>
+        <ion-card-header>
+            <ion-card-title> Current Position </ion-card-title>
+        </ion-card-header>
+        <ion-card-content>
+            <ion-text>
+                <h3>{{ coordinatesDisplay() }}</h3>
+            </ion-text>
+        </ion-card-content>
+    </ion-card>
 
-  <!-- Upload Status -->
-  <ion-card>
-    <ion-card-header>
-      <ion-card-title>
-        Last Upload
-      </ion-card-title>
-    </ion-card-header>
-    <ion-card-content>
-      <div class="info-grid">
-        <div class="info-item">
-          <span>{{ lastUploadAbsoluteTime() }}</span>
-        </div>
-      </div>
-    </ion-card-content>
-  </ion-card>
+    <!-- Upload Status -->
+    <ion-card>
+        <ion-card-header>
+            <ion-card-title> Last Upload </ion-card-title>
+        </ion-card-header>
+        <ion-card-content>
+            <div class="info-grid">
+                <div class="info-item">
+                    <span>{{ lastUploadAbsoluteTime() }}</span>
+                </div>
+            </div>
+        </ion-card-content>
+    </ion-card>
 
-  <!-- Upload Interval -->
-  <ion-card>
-    <ion-card-header>
-      <ion-card-title>
-        Upload Interval
-      </ion-card-title>
-    </ion-card-header>
-    <ion-card-content>
-      <div class="interval-controls">
+    <!-- Upload Interval -->
+    <ion-card>
+        <ion-card-header>
+            <ion-card-title> Upload Interval </ion-card-title>
+        </ion-card-header>
+        <ion-card-content>
+            <div class="interval-controls">
+                <ion-button
+                    fill="outline"
+                    size="small"
+                    (click)="decreaseInterval()"
+                    [disabled]="!canDecreaseInterval()">
+                    <ion-icon name="remove" slot="icon-only"></ion-icon>
+                </ion-button>
+                <div class="interval-display">{{ formatInterval() }}</div>
+                <ion-button
+                    fill="outline"
+                    size="small"
+                    (click)="increaseInterval()"
+                    [disabled]="!canIncreaseInterval()">
+                    <ion-icon name="add" slot="icon-only"></ion-icon>
+                </ion-button>
+            </div>
+        </ion-card-content>
+    </ion-card>
+
+    <!-- Tracking Control -->
+    <div class="tracking-control">
         <ion-button
-          fill="outline"
-          size="small"
-          (click)="decreaseInterval()"
-          [disabled]="!canDecreaseInterval()">
-          <ion-icon name="remove" slot="icon-only"></ion-icon>
+            expand="block"
+            size="large"
+            (click)="toggleTracking()"
+            [disabled]="!hasLocationPermission() || (!isTracking() && !isNetworkAvailable())">
+            <ion-icon [name]="isTracking() ? 'pause' : 'play'" slot="start"> </ion-icon>
+            {{ isTracking() ? 'Stop Tracking' : 'Start Tracking' }}
         </ion-button>
-        <div class="interval-display">{{ formatInterval() }}</div>
-        <ion-button
-          fill="outline"
-          size="small"
-          (click)="increaseInterval()"
-          [disabled]="!canIncreaseInterval()">
-          <ion-icon name="add" slot="icon-only"></ion-icon>
-        </ion-button>
-      </div>
-    </ion-card-content>
-  </ion-card>
-
-  <!-- Tracking Control -->
-  <div class="tracking-control">
-    <ion-button
-      expand="block"
-      size="large"
-      (click)="toggleTracking()"
-      [disabled]="!hasLocationPermission() || (!isTracking() && !isNetworkAvailable())">
-      <ion-icon [name]="isTracking() ? 'pause' : 'play'" slot="start"> </ion-icon>
-      {{ isTracking() ? 'Stop Tracking' : 'Start Tracking' }}
-    </ion-button>
-  </div>
+    </div>
 </ion-content>

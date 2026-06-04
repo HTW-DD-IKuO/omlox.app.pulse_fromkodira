@@ -1,70 +1,70 @@
 <ion-header [translucent]="true">
-  <ion-toolbar>
-    <div class="toolbar-center">
-      <img alt="omlox" class="logo-image" />
-    </div>
-    <ion-button slot="end" fill="clear" size="small" (click)="headerService.showConnectionStatus()">
-      <ion-icon [name]="headerService.connectionIcon()"></ion-icon>
-    </ion-button>
-  </ion-toolbar>
+    <ion-toolbar>
+        <div class="toolbar-center">
+            <img alt="omlox" class="logo-image" />
+        </div>
+        <ion-button slot="end" fill="clear" size="small" (click)="headerService.showConnectionStatus()">
+            <ion-icon [name]="headerService.connectionIcon()"></ion-icon>
+        </ion-button>
+    </ion-toolbar>
 </ion-header>
 
 <ion-content [fullscreen]="true">
-  <div class="event-header-actions">
-    <ion-button fill="outline" (click)="navigateToSubscriptions()">
-      <ion-icon name="settings" slot="start"></ion-icon>
-      Manage Subscriptions
-    </ion-button>
-  </div>
+    <div class="event-header-actions">
+        <ion-button fill="outline" (click)="navigateToSubscriptions()">
+            <ion-icon name="settings" slot="start"></ion-icon>
+            Manage Subscriptions
+        </ion-button>
+    </div>
 
-  @if (!hasEvents()) {
-  <div class="empty-state">
-    <ion-icon name="list" size="large" color="medium"></ion-icon>
-    <ion-text>
-      <h3>No events yet</h3>
-      <p>WebSocket events will appear here once you connect and subscribe to topics.</p>
-    </ion-text>
-  </div>
-  } @if (hasEvents()) {
-  <ion-list>
-    @for (eventItem of eventsWithMetadata(); track eventItem.id) {
-    <ion-item
-      button
-      (click)="viewEventDetail(eventItem.event)"
-      [class.event-item-new]="eventItem.isNew"
-      [class.event-item-error]="eventItem.isError"
-      class="event-item">
-      <ion-label>
-        <div class="event-entry">
-          @if (eventItem.isError) {
-          <div class="topic-time-row">
-            <div class="topic">Error code: {{ eventItem.errorCode }}</div>
-            <div class="timestamp">{{ eventItem.timestamp24h }}</div>
-          </div>
-          <div class="event-row">{{ eventItem.errorDescription }}</div>
-          } @else {
-          <div class="topic-time-row">
-            <div class="topic">{{ eventItem.topicText }}</div>
-            <div class="timestamp">{{ eventItem.timestamp24h }}</div>
-          </div>
-          <div class="event-row">{{ eventItem.eventText }}</div>
-          }
-        </div>
+    @if (!hasEvents()) {
+    <div class="empty-state">
+        <ion-icon name="list" size="large" color="medium"></ion-icon>
+        <ion-text>
+            <h3>No events yet</h3>
+            <p>WebSocket events will appear here once you connect and subscribe to topics.</p>
+        </ion-text>
+    </div>
+    } @if (hasEvents()) {
+    <ion-list>
+        @for (eventItem of eventsWithMetadata(); track eventItem.id) {
+        <ion-item
+            button
+            (click)="viewEventDetail(eventItem.event)"
+            [class.event-item-new]="eventItem.isNew"
+            [class.event-item-error]="eventItem.isError"
+            class="event-item">
+            <ion-label>
+                <div class="event-entry">
+                    @if (eventItem.isError) {
+                    <div class="topic-time-row">
+                        <div class="topic">Error code: {{ eventItem.errorCode }}</div>
+                        <div class="timestamp">{{ eventItem.timestamp24h }}</div>
+                    </div>
+                    <div class="event-row">{{ eventItem.errorDescription }}</div>
+                    } @else {
+                    <div class="topic-time-row">
+                        <div class="topic">{{ eventItem.topicText }}</div>
+                        <div class="timestamp">{{ eventItem.timestamp24h }}</div>
+                    </div>
+                    <div class="event-row">{{ eventItem.eventText }}</div>
+                    }
+                </div>
 
-        @if (eventItem.isError) {
-        <div class="error-indicator"></div>
-        } @else if (eventItem.event.color) {
-        <div class="color-indicator" [style.background-color]="eventItem.event.color"></div>
+                @if (eventItem.isError) {
+                <div class="error-indicator"></div>
+                } @else if (eventItem.event.color) {
+                <div class="color-indicator" [style.background-color]="eventItem.event.color"></div>
+                }
+            </ion-label>
+        </ion-item>
         }
-      </ion-label>
-    </ion-item>
-    }
-  </ion-list>
+    </ion-list>
 
-  <ion-fab vertical="bottom" horizontal="end" slot="fixed">
-    <ion-fab-button color="danger" (click)="clearEventLog()">
-      <ion-icon name="trash"></ion-icon>
-    </ion-fab-button>
-  </ion-fab>
-  }
+    <ion-fab vertical="bottom" horizontal="end" slot="fixed">
+        <ion-fab-button color="danger" (click)="clearEventLog()">
+            <ion-icon name="trash"></ion-icon>
+        </ion-fab-button>
+    </ion-fab>
+    }
 </ion-content>

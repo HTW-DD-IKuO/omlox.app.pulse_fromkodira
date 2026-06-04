@@ -1,205 +1,209 @@
 <ion-header [translucent]="true">
-  <ion-toolbar>
-    <ion-buttons slot="start">
-      <ion-back-button defaultHref="/tabs/events"></ion-back-button>
-    </ion-buttons>
-    <ion-title>Manage Subscriptions</ion-title>
-    <ion-button slot="end" fill="clear" size="small" (click)="headerService.showConnectionStatus()">
-      <ion-icon [name]="headerService.connectionIcon()"></ion-icon>
-    </ion-button>
-  </ion-toolbar>
+    <ion-toolbar>
+        <ion-buttons slot="start">
+            <ion-back-button defaultHref="/tabs/events"></ion-back-button>
+        </ion-buttons>
+        <ion-title>Manage Subscriptions</ion-title>
+        <ion-button slot="end" fill="clear" size="small" (click)="headerService.showConnectionStatus()">
+            <ion-icon [name]="headerService.connectionIcon()"></ion-icon>
+        </ion-button>
+    </ion-toolbar>
 </ion-header>
 
 <ion-content [fullscreen]="true">
-  <!-- Connection Status Warning -->
-  @if (!isConnected()) {
-  <ion-card color="warning">
-    <ion-card-content>
-      <ion-text color="warning">
-        ⚠️ Not connected to WebSocket server. Please check your configuration.
-      </ion-text>
-    </ion-card-content>
-  </ion-card>
-  }
-
-  <!-- Simple Subscriptions -->
-  <ion-card>
-    <ion-card-header>
-      <ion-card-title>Simple Subscriptions</ion-card-title>
-    </ion-card-header>
-    <ion-card-content>
-      @for (topic of simpleTopics; track topic.name) {
-      <ion-item
-        class="subscription-item"
-        [style.border-left]="getTopicSubscription(topic.name) ? '4px solid ' + getTopicSubscription(topic.name)!.color : 'none'"
-        [style.padding-left]="getTopicSubscription(topic.name) ? '8px' : '0px'">
-        <ion-label>
-          <h3>{{ topic.name }}</h3>
-          <p>{{ topic.description }}</p>
-        </ion-label>
-
-        <ion-toggle
-          slot="end"
-          [checked]="isPredefinedTopicSubscribed(topic.name)"
-          [disabled]="!isConnected()"
-          [attr.data-topic]="topic.name"
-          (ionChange)="toggleSimpleTopicSubscription(topic, $event)">
-        </ion-toggle>
-      </ion-item>
-      }
-    </ion-card-content>
-  </ion-card>
-
-  <!-- Filtered Subscriptions -->
-  <ion-card>
-    <ion-card-header>
-      <ion-card-title>Filtered Subscriptions</ion-card-title>
-    </ion-card-header>
-    <ion-card-content>
-      <!-- Active Filtered Subscriptions -->
-      @if (filteredSubscriptions().length > 0) {
-      <div class="active-filtered-subscriptions">
-        @for (config of filteredSubscriptions(); track config.id) {
-        <ion-item-sliding>
-          <ion-item
-            class="subscription-item"
-            [style.border-left]="'4px solid ' + config.color"
-            [style.padding-left]="'8px'">
-            <ion-label>
-              <h3>{{ config.topic }}</h3>
-              <p>{{ getFilteredDescription(config) }}</p>
-            </ion-label>
-
-            <ion-toggle
-              slot="end"
-              [checked]="config.isActive"
-              [disabled]="!isConnected()"
-              (ionChange)="toggleFilteredSubscription(config, $event)">
-            </ion-toggle>
-          </ion-item>
-
-          <ion-item-options side="end">
-            <ion-item-option color="danger" (click)="confirmDeleteFilteredSubscription(config)">
-              <ion-icon name="trash" slot="icon-only"></ion-icon>
-            </ion-item-option>
-          </ion-item-options>
-        </ion-item-sliding>
-        }
-      </div>
-      }
-
-      <!-- Add New Filtered Subscription Button -->
-      <ion-button
-        expand="block"
-        color="primary"
-        (click)="openFilteredSubscriptionDialog()"
-        [disabled]="!isConnected()">
-        <ion-icon name="add" slot="start"></ion-icon>
-        Add new
-      </ion-button>
-    </ion-card-content>
-  </ion-card>
-
-  <!-- Filtered Subscription Dialog -->
-  @if (showFilteredDialog()) {
-  <div class="dialog-overlay">
-    <ion-card class="filtered-dialog">
-      <ion-card-header>
-        <ion-card-title>Add Filtered Location Subscription</ion-card-title>
-      </ion-card-header>
-      <ion-card-content>
-        <form [formGroup]="filteredSubscriptionForm" (ngSubmit)="addFilteredSubscription()">
-          <!-- Format -->
-          <ion-item>
-            <ion-label position="stacked">Format *</ion-label>
-            <ion-select formControlName="format" interface="popover">
-              <ion-select-option value="OMLOX">OMLOX</ion-select-option>
-              <ion-select-option value="GeoJson">GeoJson</ion-select-option>
-            </ion-select>
-          </ion-item>
-
-          <!-- Coordinate System -->
-          <ion-item>
-            <ion-label position="stacked">Coordinate System</ion-label>
-            <ion-select formControlName="crs" interface="popover">
-              <ion-select-option value="Any">Any</ion-select-option>
-              <ion-select-option value="EPSG:4326">EPSG:4326 (GPS)</ion-select-option>
-              <ion-select-option value="local">Local Coordinates</ion-select-option>
-            </ion-select>
-          </ion-item>
-
-          <!-- Zone ID (only for local coordinates) -->
-          @if (filteredSubscriptionForm.get('crs')?.value === 'local') {
-          <ion-item>
-            <ion-label position="stacked">Zone ID *</ion-label>
-            <ion-input
-              formControlName="zone_id"
-              type="text"
-              placeholder="e.g., 358af250-ebc1-45db-a287-72d5dd7a7207">
-            </ion-input>
-          </ion-item>
-          @if (filteredSubscriptionForm.get('zone_id')?.invalid &&
-          filteredSubscriptionForm.get('zone_id')?.touched) {
-          <ion-item lines="none">
-            <ion-label color="danger">
-              @if (filteredSubscriptionForm.get('zone_id')?.errors?.['required']) {
-              <small>Zone ID is required when using local coordinates</small>
-              } @if (filteredSubscriptionForm.get('zone_id')?.errors?.['invalidUuid']) {
-              <small>Zone ID must be a valid UUID (e.g., 358af250-ebc1-45db-a287-72d5dd7a7207)</small>
-              }
-            </ion-label>
-          </ion-item>
-          } }
-
-          <!-- Provider ID -->
-          <ion-item>
-            <ion-label position="stacked">Provider ID</ion-label>
-            <ion-input formControlName="provider_id" type="text" placeholder="Optional"> </ion-input>
-          </ion-item>
-
-          <!-- Accuracy -->
-          <ion-item>
-            <ion-label position="stacked">Accuracy</ion-label>
-            <ion-select formControlName="accuracy" interface="popover">
-              <ion-select-option value="">Any</ion-select-option>
-              <ion-select-option value="1">< 1 meter</ion-select-option>
-              <ion-select-option value="2">< 2 meter</ion-select-option>
-              <ion-select-option value="10">< 10 meter</ion-select-option>
-            </ion-select>
-          </ion-item>
-
-          <!-- Floor -->
-          <ion-item>
-            <ion-label position="stacked">Floor</ion-label>
-            <ion-select formControlName="floor" interface="popover">
-              <ion-select-option value="">Any</ion-select-option>
-              @for (floor of floorOptions; track floor.value) {
-              <ion-select-option [value]="floor.value">{{ floor.label }}</ion-select-option>
-              }
-            </ion-select>
-          </ion-item>
-
-          <div class="form-actions">
-            <ion-button
-              type="submit"
-              color="primary"
-              [disabled]="!filteredSubscriptionForm.valid || !isConnected()">
-              <ion-icon name="checkmark" slot="start"></ion-icon>
-              Subscribe
-            </ion-button>
-
-            <ion-button
-              type="button"
-              fill="outline"
-              color="medium"
-              (click)="closeFilteredSubscriptionDialog()">
-              <ion-icon name="close" slot="start"></ion-icon>
-              Cancel
-            </ion-button>
-          </div>
-        </form>
-      </ion-card-content>
+    <!-- Connection Status Warning -->
+    @if (!isConnected()) {
+    <ion-card color="warning">
+        <ion-card-content>
+            <ion-text color="warning">
+                ⚠️ Not connected to WebSocket server. Please check your configuration.
+            </ion-text>
+        </ion-card-content>
     </ion-card>
-  </div>
-  }
+    }
+
+    <!-- Simple Subscriptions -->
+    <ion-card>
+        <ion-card-header>
+            <ion-card-title>Simple Subscriptions</ion-card-title>
+        </ion-card-header>
+        <ion-card-content>
+            @for (topic of simpleTopics; track topic.name) {
+            <ion-item
+                class="subscription-item"
+                [style.border-left]="getTopicSubscription(topic.name) ? '4px solid ' + getTopicSubscription(topic.name)!.color : 'none'"
+                [style.padding-left]="getTopicSubscription(topic.name) ? '8px' : '0px'">
+                <ion-label>
+                    <h3>{{ topic.name }}</h3>
+                    <p>{{ topic.description }}</p>
+                </ion-label>
+
+                <ion-toggle
+                    slot="end"
+                    [checked]="isPredefinedTopicSubscribed(topic.name)"
+                    [disabled]="!isConnected()"
+                    [attr.data-topic]="topic.name"
+                    (ionChange)="toggleSimpleTopicSubscription(topic, $event)">
+                </ion-toggle>
+            </ion-item>
+            }
+        </ion-card-content>
+    </ion-card>
+
+    <!-- Filtered Subscriptions -->
+    <ion-card>
+        <ion-card-header>
+            <ion-card-title>Filtered Subscriptions</ion-card-title>
+        </ion-card-header>
+        <ion-card-content>
+            <!-- Active Filtered Subscriptions -->
+            @if (filteredSubscriptions().length > 0) {
+            <div class="active-filtered-subscriptions">
+                @for (config of filteredSubscriptions(); track config.id) {
+                <ion-item-sliding>
+                    <ion-item
+                        class="subscription-item"
+                        [style.border-left]="'4px solid ' + config.color"
+                        [style.padding-left]="'8px'">
+                        <ion-label>
+                            <h3>{{ config.topic }}</h3>
+                            <p>{{ getFilteredDescription(config) }}</p>
+                        </ion-label>
+
+                        <ion-toggle
+                            slot="end"
+                            [checked]="config.isActive"
+                            [disabled]="!isConnected()"
+                            (ionChange)="toggleFilteredSubscription(config, $event)">
+                        </ion-toggle>
+                    </ion-item>
+
+                    <ion-item-options side="end">
+                        <ion-item-option color="danger" (click)="confirmDeleteFilteredSubscription(config)">
+                            <ion-icon name="trash" slot="icon-only"></ion-icon>
+                        </ion-item-option>
+                    </ion-item-options>
+                </ion-item-sliding>
+                }
+            </div>
+            }
+
+            <!-- Add New Filtered Subscription Button -->
+            <ion-button
+                expand="block"
+                color="primary"
+                (click)="openFilteredSubscriptionDialog()"
+                [disabled]="!isConnected()">
+                <ion-icon name="add" slot="start"></ion-icon>
+                Add new
+            </ion-button>
+        </ion-card-content>
+    </ion-card>
+
+    <!-- Filtered Subscription Dialog -->
+    @if (showFilteredDialog()) {
+    <div class="dialog-overlay">
+        <ion-card class="filtered-dialog">
+            <ion-card-header>
+                <ion-card-title>Add Filtered Location Subscription</ion-card-title>
+            </ion-card-header>
+            <ion-card-content>
+                <form [formGroup]="filteredSubscriptionForm" (ngSubmit)="addFilteredSubscription()">
+                    <!-- Format -->
+                    <ion-item>
+                        <ion-label position="stacked">Format *</ion-label>
+                        <ion-select formControlName="format" interface="popover">
+                            <ion-select-option value="OMLOX">OMLOX</ion-select-option>
+                            <ion-select-option value="GeoJson">GeoJson</ion-select-option>
+                        </ion-select>
+                    </ion-item>
+
+                    <!-- Coordinate System -->
+                    <ion-item>
+                        <ion-label position="stacked">Coordinate System</ion-label>
+                        <ion-select formControlName="crs" interface="popover">
+                            <ion-select-option value="Any">Any</ion-select-option>
+                            <ion-select-option value="EPSG:4326">EPSG:4326 (GPS)</ion-select-option>
+                            <ion-select-option value="local">Local Coordinates</ion-select-option>
+                        </ion-select>
+                    </ion-item>
+
+                    <!-- Zone ID (only for local coordinates) -->
+                    @if (filteredSubscriptionForm.get('crs')?.value === 'local') {
+                    <ion-item>
+                        <ion-label position="stacked">Zone ID *</ion-label>
+                        <ion-input
+                            formControlName="zone_id"
+                            type="text"
+                            placeholder="e.g., 358af250-ebc1-45db-a287-72d5dd7a7207">
+                        </ion-input>
+                    </ion-item>
+                    @if (filteredSubscriptionForm.get('zone_id')?.invalid &&
+                    filteredSubscriptionForm.get('zone_id')?.touched) {
+                    <ion-item lines="none">
+                        <ion-label color="danger">
+                            @if (filteredSubscriptionForm.get('zone_id')?.errors?.['required']) {
+                            <small>Zone ID is required when using local coordinates</small>
+                            } @if (filteredSubscriptionForm.get('zone_id')?.errors?.['invalidUuid']) {
+                            <small
+                                >Zone ID must be a valid UUID (e.g.,
+                                358af250-ebc1-45db-a287-72d5dd7a7207)</small
+                            >
+                            }
+                        </ion-label>
+                    </ion-item>
+                    } }
+
+                    <!-- Provider ID -->
+                    <ion-item>
+                        <ion-label position="stacked">Provider ID</ion-label>
+                        <ion-input formControlName="provider_id" type="text" placeholder="Optional">
+                        </ion-input>
+                    </ion-item>
+
+                    <!-- Accuracy -->
+                    <ion-item>
+                        <ion-label position="stacked">Accuracy</ion-label>
+                        <ion-select formControlName="accuracy" interface="popover">
+                            <ion-select-option value="">Any</ion-select-option>
+                            <ion-select-option value="1">< 1 meter</ion-select-option>
+                            <ion-select-option value="2">< 2 meter</ion-select-option>
+                            <ion-select-option value="10">< 10 meter</ion-select-option>
+                        </ion-select>
+                    </ion-item>
+
+                    <!-- Floor -->
+                    <ion-item>
+                        <ion-label position="stacked">Floor</ion-label>
+                        <ion-select formControlName="floor" interface="popover">
+                            <ion-select-option value="">Any</ion-select-option>
+                            @for (floor of floorOptions; track floor.value) {
+                            <ion-select-option [value]="floor.value">{{ floor.label }}</ion-select-option>
+                            }
+                        </ion-select>
+                    </ion-item>
+
+                    <div class="form-actions">
+                        <ion-button
+                            type="submit"
+                            color="primary"
+                            [disabled]="!filteredSubscriptionForm.valid || !isConnected()">
+                            <ion-icon name="checkmark" slot="start"></ion-icon>
+                            Subscribe
+                        </ion-button>
+
+                        <ion-button
+                            type="button"
+                            fill="outline"
+                            color="medium"
+                            (click)="closeFilteredSubscriptionDialog()">
+                            <ion-icon name="close" slot="start"></ion-icon>
+                            Cancel
+                        </ion-button>
+                    </div>
+                </form>
+            </ion-card-content>
+        </ion-card>
+    </div>
+    }
 </ion-content>

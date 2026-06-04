@@ -3,45 +3,45 @@ import { Network } from '@capacitor/network'
 import { NetworkStatus } from '../models'
 
 @Injectable({
-  providedIn: 'root',
+    providedIn: 'root',
 })
 export class NetworkService {
-  readonly networkStatus = signal<NetworkStatus>({
-    connected: true,
-    connectionType: 'unknown',
-  })
-
-  constructor() {
-    this.initializeNetworkListener()
-  }
-
-  private async initializeNetworkListener(): Promise<void> {
-    // Get current network status
-    const status = await Network.getStatus()
-    this.updateNetworkStatus(status)
-
-    // Listen for network changes
-    Network.addListener('networkStatusChange', (status) => {
-      this.updateNetworkStatus(status)
+    readonly networkStatus = signal<NetworkStatus>({
+        connected: true,
+        connectionType: 'unknown',
     })
-  }
 
-  private updateNetworkStatus(status: any): void {
-    this.networkStatus.set({
-      connected: status.connected,
-      connectionType: status.connectionType,
-    })
-  }
+    constructor() {
+        this.initializeNetworkListener()
+    }
 
-  isOnline(): boolean {
-    return this.networkStatus().connected
-  }
+    private async initializeNetworkListener(): Promise<void> {
+        // Get current network status
+        const status = await Network.getStatus()
+        this.updateNetworkStatus(status)
 
-  isOffline(): boolean {
-    return !this.networkStatus().connected
-  }
+        // Listen for network changes
+        Network.addListener('networkStatusChange', (status) => {
+            this.updateNetworkStatus(status)
+        })
+    }
 
-  getConnectionType(): string {
-    return this.networkStatus().connectionType
-  }
+    private updateNetworkStatus(status: any): void {
+        this.networkStatus.set({
+            connected: status.connected,
+            connectionType: status.connectionType,
+        })
+    }
+
+    isOnline(): boolean {
+        return this.networkStatus().connected
+    }
+
+    isOffline(): boolean {
+        return !this.networkStatus().connected
+    }
+
+    getConnectionType(): string {
+        return this.networkStatus().connectionType
+    }
 }

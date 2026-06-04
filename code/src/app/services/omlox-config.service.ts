@@ -3,22 +3,22 @@ import { ConfigService } from './config.service'
 import { OmloxConfig } from '../models'
 
 @Injectable({
-  providedIn: 'root',
+    providedIn: 'root',
 })
 export class OmloxConfigService {
-  private currentBaseUrl = 'https://placeholder.example.com'
+    private currentBaseUrl = 'https://placeholder.example.com'
 
-  constructor(private configService: ConfigService) {
-    // Update base URL when configuration changes
-    effect(() => {
-      const config: OmloxConfig | null = this.configService.config()
-      if (config?.hubBaseUrl) {
-        this.currentBaseUrl = config.hubBaseUrl
-      }
-    })
-  }
+    constructor(private configService: ConfigService) {
+        // Update base URL when configuration changes
+        effect(() => {
+            const config: OmloxConfig | null = this.configService.config()
+            if (config?.hubBaseUrl) {
+                this.currentBaseUrl = config.hubBaseUrl
+            }
+        })
+    }
 
-  getCurrentBaseUrl(): string {
-    return this.currentBaseUrl
-  }
+    getCurrentBaseUrl(): string {
+        return this.currentBaseUrl
+    }
 }

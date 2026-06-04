@@ -375,8 +375,8 @@ export class SettingsPage {
         clientId: formValue.clientId || '',
         clientSecret: formValue.clientSecret || '',
         tokenEndpoint: formValue.tokenEndpoint || '',
-        providerName: formValue.providerName || 'omloxPulse provider',
-        trackableName: formValue.trackableName || 'omloxPulse trackable',
+        providerName: formValue.providerName || '',
+        trackableName: formValue.trackableName || '',
         providerId: currentProfile?.config.providerId || this.generateProviderId(),
         trackableId: currentProfile?.config.trackableId || this.generateTrackableId(),
       }

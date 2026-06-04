@@ -48,7 +48,7 @@
           <ion-input
             formControlName="hubBaseUrl"
             type="url"
-            placeholder="https://your-hub-host"
+            placeholder="https://your-hub-host/some/path"
             [class.ion-invalid]="getFieldError('hubBaseUrl')">
             <ion-icon slot="end" name="create-outline" aria-hidden="true"></ion-icon>
           </ion-input>
@@ -63,7 +63,7 @@
           <ion-input
             formControlName="websocketUrl"
             type="url"
-            placeholder="wss://your-hub-host/corivahub/v2/ws/socket"
+            placeholder="wss://your-hub-host/v2/ws/socket"
             [class.ion-invalid]="getFieldError('websocketUrl')">
             <ion-icon slot="end" name="create-outline" aria-hidden="true"></ion-icon>
           </ion-input>
@@ -93,7 +93,6 @@
           <ion-input
             formControlName="clientId"
             type="text"
-            placeholder="demo-hub-client"
             [class.ion-invalid]="getFieldError('clientId')">
             <ion-icon slot="end" name="create-outline" aria-hidden="true"></ion-icon>
           </ion-input>
@@ -108,7 +107,6 @@
           <ion-input
             formControlName="clientSecret"
             type="password"
-            placeholder="Your client secret"
             [class.ion-invalid]="getFieldError('clientSecret')">
             <ion-icon slot="end" name="create-outline" aria-hidden="true"></ion-icon>
           </ion-input>
@@ -132,7 +130,6 @@
           <ion-input
             formControlName="providerName"
             type="text"
-            placeholder="omloxPulse provider"
             [class.ion-invalid]="getFieldError('providerName')">
             <ion-icon slot="end" name="create-outline" aria-hidden="true"></ion-icon>
           </ion-input>
@@ -166,7 +163,6 @@
           <ion-input
             formControlName="trackableName"
             type="text"
-            placeholder="omloxPulse trackable"
             [class.ion-invalid]="getFieldError('trackableName')">
             <ion-icon slot="end" name="create-outline" aria-hidden="true"></ion-icon>
           </ion-input>

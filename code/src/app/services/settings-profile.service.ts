@@ -64,7 +64,7 @@ export class SettingsProfileService {
     if (!localWebDevExists) {
       profilesToAdd.push({
         id: 'local-web-dev',
-        name: 'Local Web Dev',
+        name: 'Local Web Dev (Proxy)',
         config: {
           hubBaseUrl: 'http://localhost:4200/api',
           websocketUrl: 'wss://demo.coriva.io/corivahub/v2/ws/socket',
@@ -84,7 +84,7 @@ export class SettingsProfileService {
     if (!corivaDemoExists) {
       profilesToAdd.push({
         id: 'coriva-demo',
-        name: 'Coriva Demo',
+        name: 'Coriva Demo Instance',
         config: {
           hubBaseUrl: 'https://demo.coriva.io/corivahub/v2',
           websocketUrl: 'wss://demo.coriva.io/corivahub/v2/ws/socket',

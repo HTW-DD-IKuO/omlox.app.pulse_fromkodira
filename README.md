@@ -13,10 +13,37 @@ A mobile application built with Ionic Angular that connects to an [omlox](https:
 - Allows user to create filtered topic subscriptions
 - List all received events in structured and raw JSON format
 - Can send the current geo location to omlox Hub via REST API
+    - Creates a trackable and/or location provider (if not exists) automatically
+- Supports light/dark mode
+- Supports multiple editable configuration profiles
 
-## Getting Started
+---
 
-TODO: Explain how to fill out the settings screen including examples.
+| <center>Tracking</center>                                | <center>Events</center>                                | <center>Subscriptions</center>                                | <center>Settings</center>                                |
+| -------------------------------------------------------- | ------------------------------------------------------ | ------------------------------------------------------------- | -------------------------------------------------------- |
+| <img src="./doc/assets/screen_tracking.png" width="200"> | <img src="./doc/assets/screen_events.png" width="200"> | <img src="./doc/assets/screen_subscriptions.png" width="200"> | <img src="./doc/assets/screen_settings.png" width="200"> |
+
+## Getting Started (Settings)
+
+After first start you get greetet with the settings screen. Choose one of the default configurations or create a new one if needed. Here are the settings explained.
+
+### omlox Hub
+
+- **Hub Base URL:** The base URL of the omlox hub used for HTTP/REST requests (HTTP or HTTPS).
+- **WebSocket URL:** The full URL of the WebSocket endpoint of your omlox hub (WS or WSS).
+- **Token Endpoint:** The full URL of an OAuth token endpoint used in a `client credentials flow` (only HTTPS).
+- **Client ID:** The client ID used to obtain an auth token through the OAuth `client credentials flow`.
+- **Client Secret:** The client secrete used to obtain an auth token through the OAuth `client credentials flow`.
+
+### Location Provider
+
+- **Provider Name:** A freely settable name used for the location provider when it gets created automatically.
+- **Location Provider ID:** Read-Only ID used for the location provider when it gets created automatically.
+
+### Trackable
+
+- **Trackable Name:** A freely settable name used for the trackable when it gets created automatically.
+- **Trackable ID:** Read-Only ID used for the trackable when it gets created automatically.
 
 ## Development
 
@@ -40,6 +67,12 @@ npm run build
 npx cap sync
 ```
 
+## Future improvements
+
+- Better handling of many fast arriving events (e.g. events arriving every couple of milliseconds)
+- Better handling of long usage (e.g. what to do after 100,000 events have arrived)
+- Support for handling of background situations (like screenlock, backgrounded app, etc.)
+
 ## Notes
 
 - The app starts with the Settings tab if not configured
@@ -55,6 +88,7 @@ When running in a web browser, you may encounter CORS (Cross-Origin Resource Sha
 
 **To avoid CORS issues:**
 
-- Run the app as a native mobile app using `npx cap run ios` or `npx cap run android`
+- Run the app as a native mobile app (which will use `src/app/services/capacitor-http-backend.service.ts` internally)
 - For development, the WebSocket connections may still work in browsers even if REST API calls fail
 - The dummy GPS provider allows for UI testing in web browsers without actual location uploads
+- Another option for testing is to disable `same origin policy` in your browser

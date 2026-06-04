@@ -72,6 +72,7 @@ npx cap sync
 - Better handling of many fast arriving events (e.g. events arriving every couple of milliseconds)
 - Better handling of long usage (e.g. what to do after 100,000 events have arrived)
 - Support for handling of background situations (like screenlock, backgrounded app, etc.)
+- Introduce a proper logging framework that supports native logging - e.g. log4k
 
 ## Notes
 

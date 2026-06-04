@@ -43,9 +43,10 @@ export class SettingsProfileService {
           this.currentProfile.set(null)
         }
       } else if (this.profiles().length > 0) {
-        // No stored profile but profiles exist, set the first one as default
-        const firstProfile = this.profiles()[0]
-        this.currentProfile.set(firstProfile)
+        // No stored profile but profiles exist, prefer "Coriva Demo" as default
+        const corivaDemoProfile = this.profiles().find(p => p.id === 'coriva-demo')
+        const defaultProfile = corivaDemoProfile || this.profiles()[0]
+        this.currentProfile.set(defaultProfile)
         this.saveCurrentProfile()
       }
     } catch (error) {

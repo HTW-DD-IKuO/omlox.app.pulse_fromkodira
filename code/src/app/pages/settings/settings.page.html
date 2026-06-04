@@ -72,6 +72,21 @@
         <ion-text color="danger" class="error-text"> {{ getFieldError('websocketUrl') }} </ion-text>
         }
 
+        <!-- Token Endpoint -->
+        <ion-item>
+          <ion-label position="stacked">Token Endpoint *</ion-label>
+          <ion-input
+            formControlName="tokenEndpoint"
+            type="url"
+            placeholder="https://your-hub-host/idp/realms/rtls/protocol/openid-connect/token"
+            [class.ion-invalid]="getFieldError('tokenEndpoint')">
+            <ion-icon slot="end" name="create-outline" aria-hidden="true"></ion-icon>
+          </ion-input>
+        </ion-item>
+        @if (getFieldError('tokenEndpoint')) {
+        <ion-text color="danger" class="error-text"> {{ getFieldError('tokenEndpoint') }} </ion-text>
+        }
+
         <!-- Client ID -->
         <ion-item>
           <ion-label position="stacked">Client ID *</ion-label>
@@ -102,20 +117,6 @@
         <ion-text color="danger" class="error-text"> {{ getFieldError('clientSecret') }} </ion-text>
         }
 
-        <!-- Token Endpoint -->
-        <ion-item>
-          <ion-label position="stacked">Token Endpoint *</ion-label>
-          <ion-input
-            formControlName="tokenEndpoint"
-            type="url"
-            placeholder="https://your-hub-host/idp/realms/rtls/protocol/openid-connect/token"
-            [class.ion-invalid]="getFieldError('tokenEndpoint')">
-            <ion-icon slot="end" name="create-outline" aria-hidden="true"></ion-icon>
-          </ion-input>
-        </ion-item>
-        @if (getFieldError('tokenEndpoint')) {
-        <ion-text color="danger" class="error-text"> {{ getFieldError('tokenEndpoint') }} </ion-text>
-        }
       </ion-card-content>
     </ion-card>
 

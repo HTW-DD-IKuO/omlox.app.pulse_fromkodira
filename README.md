@@ -80,7 +80,7 @@ The VPN must provide access to all three configured endpoints. omloxPulse will k
 
 To build the Android app locally, run `cd code && npm ci && npm run build && npx cap sync android && cd android && ./gradlew assembleDebug`. The app uses `@htw-dd-ikuo/omlox-client-typescript-angular` from GitHub Packages. npm requires a classic personal access token with `read:packages` permission even for public GitHub Packages; set it as `NODE_AUTH_TOKEN` before installing.
 
-To update the lockfile without a local terminal, save a classic token with `read:packages` as the repository Actions secret `NODE_AUTH_TOKEN`. After the package dependency and this workflow are on a branch, run **Actions → Update npm lockfile → Run workflow** and select that branch. The workflow installs dependencies, builds the app, and opens a pull request with the updated lockfile. The debug APK is written to `code/android/app/build/outputs/apk/debug/`.
+To update the lockfile without a local terminal, save a classic token with `read:packages` as the repository Actions secret `NODE_AUTH_TOKEN`. After this change is merged to the default branch, run **Actions → Update npm lockfile → Run workflow** and select the default branch. The workflow installs dependencies, builds the app, and opens a pull request with the updated lockfile. The debug APK is written to `code/android/app/build/outputs/apk/debug/`.
 
 ## Future improvements
 

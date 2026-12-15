@@ -12,14 +12,14 @@ import {
     Location,
     Trackable,
     TrackableType,
-} from '@kodira/omlox-client-typescript-angular'
+} from '@htw-dd-ikuo/omlox-client-typescript-angular'
 
 // Re-export types from the OMLOX client library
 export {
     LocationProvider as OmloxProvider,
     Location as OmloxLocation,
     Trackable as OmloxTrackable,
-} from '@kodira/omlox-client-typescript-angular'
+} from '@htw-dd-ikuo/omlox-client-typescript-angular'
 
 @Injectable({
     providedIn: 'root',

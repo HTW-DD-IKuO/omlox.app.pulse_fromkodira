@@ -93,3 +93,7 @@ When running in a web browser, you may encounter CORS (Cross-Origin Resource Sha
 - For development, the WebSocket connections may still work in browsers even if REST API calls fail
 - The dummy GPS provider allows for UI testing in web browsers without actual location uploads
 - Another option for testing is to disable `same origin policy` in your browser
+
+## License
+
+Released under the [MIT License](LICENSE). Copyright (c) 2026 Kodira GmbH.

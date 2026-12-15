@@ -2,6 +2,7 @@
   "name": "omlox.app.pulse",
   "version": "1.0.0",
   "author": "Kodira GmbH",
+  "license": "MIT",
   "homepage": "https://omlox.com",
   "scripts": {
     "ng": "ng",

@@ -19,8 +19,8 @@ export class WebSocketService {
     private ws: WebSocket | null = null
     private reconnectTimer: any
     private reconnectAttempts = 0
-    private readonly MAX_RECONNECT_ATTEMPTS = 5
-    private readonly RECONNECT_INTERVAL = 5000 // 5 seconds
+    private readonly RECONNECT_INTERVAL = 5000
+    private readonly MAX_RECONNECT_INTERVAL = 60000
     private subscriptionCounter = 1
     private pendingSubscriptions = new Map<string, any>()
 
@@ -84,7 +84,7 @@ export class WebSocketService {
 
         try {
             this.ws = new WebSocket(wsUrl)
-            this.setupWebSocketHandlers()
+            this.setupWebSocketHandlers(this.ws)
         } catch (error) {
             this.updateConnectionState('error', `Failed to create WebSocket: ${error}`)
         }
@@ -151,25 +151,28 @@ export class WebSocketService {
         })
     }
 
-    private setupWebSocketHandlers(): void {
-        if (!this.ws) return
-
-        this.ws.onopen = () => {
+    private setupWebSocketHandlers(socket: WebSocket): void {
+        socket.onopen = () => {
+            if (this.ws !== socket) return
             this.updateConnectionState('connected')
             this.reconnectAttempts = 0
             this.resubscribeActiveTopics()
         }
 
-        this.ws.onclose = (event) => {
+        socket.onclose = () => {
+            if (this.ws !== socket) return
+            this.ws = null
             this.handleDisconnection()
         }
 
-        this.ws.onerror = (error) => {
+        socket.onerror = () => {
+            if (this.ws !== socket) return
             this.updateConnectionState('error', 'WebSocket error occurred')
             this.errorSubject.next('WebSocket error occurred')
         }
 
-        this.ws.onmessage = (event) => {
+        socket.onmessage = (event) => {
+            if (this.ws !== socket) return
             try {
                 // Log the raw received data exactly as received
                 console.log('WebSocket received:', event.data)
@@ -317,23 +320,20 @@ export class WebSocketService {
     }
 
     private handleDisconnection(): void {
-        if (this.reconnectAttempts < this.MAX_RECONNECT_ATTEMPTS) {
-            this.updateConnectionState('reconnecting')
-            this.scheduleReconnect()
-        } else {
-            this.updateConnectionState('error', 'Max reconnection attempts reached')
-        }
+        this.updateConnectionState('reconnecting')
+        this.scheduleReconnect()
     }
 
     private scheduleReconnect(): void {
         this.clearReconnectTimer()
-        this.reconnectTimer = setTimeout(
-            () => {
-                this.reconnectAttempts++
-                this.connect()
-            },
+        const delay = Math.min(
             this.RECONNECT_INTERVAL * Math.pow(2, this.reconnectAttempts),
-        ) // Exponential backoff
+            this.MAX_RECONNECT_INTERVAL,
+        )
+        this.reconnectTimer = setTimeout(() => {
+            this.reconnectAttempts++
+            this.connect()
+        }, delay)
     }
 
     private clearReconnectTimer(): void {

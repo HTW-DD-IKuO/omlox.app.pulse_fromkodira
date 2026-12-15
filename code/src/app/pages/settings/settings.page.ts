@@ -30,6 +30,7 @@ import {
 } from '../../services'
 import { OmloxConfig, SettingsProfile } from '../../models'
 import { addIcons } from 'ionicons'
+import { Capacitor } from '@capacitor/core'
 import {
     save,
     refresh,
@@ -66,6 +67,7 @@ import {
     ],
 })
 export class SettingsPage {
+    readonly isAndroid = Capacitor.getPlatform() === 'android'
     readonly configForm: FormGroup
     readonly isSaving = signal(false)
     readonly isTesting = signal(false)

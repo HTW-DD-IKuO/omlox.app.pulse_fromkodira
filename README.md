@@ -67,6 +67,21 @@ npm run build
 npx cap sync
 ```
 
+## Android and HTW VPN
+
+The Android app uses the device's active network connection, including an Android VPN. It does not configure or start a VPN connection. To reach a private omlox Hub at HTW Dresden:
+
+1. Install and connect to the HTW-approved VPN app on the phone.
+2. If the VPN uses per-app routing, allow `omloxPulse` to use the VPN.
+3. Configure the Hub Base URL, WebSocket URL, and token endpoint in an app profile with the addresses supplied by the Hub administrator. Do not use `localhost`; it refers to the phone itself.
+4. Ensure the phone trusts the TLS certificate used by the Hub, then use **Test Profile**.
+
+The VPN must provide access to all three configured endpoints. omloxPulse will keep retrying its WebSocket connection with a capped backoff if the Hub is initially unreachable, for example while the VPN is connecting.
+
+To build the Android app locally, run `cd code && npm ci && npm run build && npx cap sync android && cd android && ./gradlew assembleDebug`. The app uses `@htw-dd-ikuo/omlox-client-typescript-angular` from GitHub Packages. npm requires a classic personal access token with `read:packages` permission even for public GitHub Packages; set it as `NODE_AUTH_TOKEN` before installing.
+
+To update the lockfile without a local terminal, save a classic token with `read:packages` as the repository Actions secret `NODE_AUTH_TOKEN`. After the package dependency and this workflow are on a branch, run **Actions → Update npm lockfile → Run workflow** and select that branch. The workflow installs dependencies, builds the app, and opens a pull request with the updated lockfile. The debug APK is written to `code/android/app/build/outputs/apk/debug/`.
+
 ## Future improvements
 
 - Better handling of many fast arriving events (e.g. events arriving every couple of milliseconds)

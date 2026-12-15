@@ -36,6 +36,16 @@
                 <ion-card-title>omlox Hub</ion-card-title>
             </ion-card-header>
             <ion-card-content>
+                @if (isAndroid) {
+                <ion-text color="medium">
+                    <p>
+                        If your hub is only available on the HTW network, connect Android to the HTW VPN first. omlox
+                        Pulse uses the active Android VPN but does not connect to it. Make sure the configured hub
+                        addresses are reachable through the VPN.
+                    </p>
+                </ion-text>
+                }
+
                 <!-- Hub Base URL -->
                 <ion-item>
                     <ion-label position="stacked">Hub Base URL *</ion-label>

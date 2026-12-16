@@ -82,7 +82,7 @@ To build the Android app locally, run `cd code && npm ci && npm run build && npx
 
 To update the lockfile without a local terminal, save a classic token with `read:packages` as the repository Actions secret `NODE_AUTH_TOKEN`. After this change is merged to the default branch, run **Actions → Update npm lockfile → Run workflow** and select the default branch. The workflow installs dependencies, builds the app, and opens a pull request with the updated lockfile.
 
-To create a downloadable Android test build without a local Android toolchain, run **Actions → Build Android debug APK → Run workflow** and select the default branch. Download the `omloxPulse-debug-apk` artifact from the completed run and install the APK on the phone. This is a debug build for testing, not a production release.
+To build and smoke-test the Android app without a phone, run **Actions → Build Android debug APK → Run workflow** and select the default branch. The workflow installs and launches the APK in an Android 36 emulator, then uploads the `omloxPulse-debug-apk` artifact. This checks installation and startup, but does not test access to the HTW Hub or VPN. The artifact is a debug build, not a production release.
 
 ## Future improvements
 

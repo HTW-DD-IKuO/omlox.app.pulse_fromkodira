@@ -1,14 +1,21 @@
 apply plugin: 'com.android.application'
 
+def releaseKeystore = System.getenv('ANDROID_RELEASE_KEYSTORE')
+def releaseStorePassword = System.getenv('ANDROID_RELEASE_STORE_PASSWORD')
+def releaseKeyAlias = System.getenv('ANDROID_RELEASE_KEY_ALIAS')
+def releaseKeyPassword = System.getenv('ANDROID_RELEASE_KEY_PASSWORD')
+def releaseSigningConfigured = [releaseKeystore, releaseStorePassword, releaseKeyAlias, releaseKeyPassword]
+        .every { it != null && !it.isEmpty() }
+
 android {
     namespace = "com.omlox.app.pulse"
     compileSdk = rootProject.ext.compileSdkVersion
     defaultConfig {
-        applicationId "com.omlox.app.pulse.dev"
+        applicationId "com.omlox.app.pulse"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 1
-        versionName "1.0.0"
+        versionCode System.getenv('GITHUB_RUN_NUMBER')?.toInteger() ?: 1
+        versionName System.getenv('GITHUB_REF_NAME')?.replaceFirst(/^v/, '') ?: "1.0.0"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
@@ -16,9 +23,25 @@ android {
             ignoreAssetsPattern = '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
         }
     }
+    if (releaseSigningConfigured) {
+        signingConfigs {
+            release {
+               storeFile file(releaseKeystore)
+               storePassword releaseStorePassword
+               keyAlias releaseKeyAlias
+               keyPassword releaseKeyPassword
+            }
+        }
+    }
     buildTypes {
+        debug {
+            applicationIdSuffix ".dev"
+        }
         release {
             minifyEnabled false
+            if (releaseSigningConfigured) {
+                signingConfig signingConfigs.release
+            }
             proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
         }
     }

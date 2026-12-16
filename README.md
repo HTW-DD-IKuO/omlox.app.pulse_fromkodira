@@ -84,6 +84,8 @@ To update the lockfile without a local terminal, save a classic token with `read
 
 To create a downloadable Android test build without a local Android toolchain, run **Actions → Build Android debug APK → Run workflow** and select the default branch. Download the `omloxPulse-debug-apk` artifact from the completed run and install the APK on a phone or emulator. This is a debug build for testing, not a production release.
 
+For a public signed APK, configure repository Actions secrets `ANDROID_RELEASE_KEYSTORE_BASE64`, `ANDROID_RELEASE_STORE_PASSWORD`, `ANDROID_RELEASE_KEY_ALIAS`, and `ANDROID_RELEASE_KEY_PASSWORD` with a release keystore that you control and keep backed up. Then create and publish a GitHub Release from a `v*` tag on `main`; the **Publish Android release** workflow builds the signed APK and attaches it to the release. Never commit or share the keystore or its passwords.
+
 ## Future improvements
 
 - Better handling of many fast arriving events (e.g. events arriving every couple of milliseconds)

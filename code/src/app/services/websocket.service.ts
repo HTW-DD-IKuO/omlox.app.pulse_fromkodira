@@ -1,5 +1,5 @@
 import { Injectable, signal, effect } from '@angular/core'
-import { BehaviorSubject, Observable, Subject, timer } from 'rxjs'
+import { BehaviorSubject, Observable, Subject, of, timer } from 'rxjs'
 import {
     WebSocketMessage,
     WebSocketSubscribeRequest,
@@ -109,14 +109,18 @@ export class WebSocketService {
         // Store the original params (without token) for later use
         this.pendingSubscriptions.set(topic, params)
 
-        this.authService.getToken().subscribe({
+        const token$: Observable<string | null> =
+            this.configService.config()?.oauthEnabled === false ? of(null) : this.authService.getToken()
+        token$.subscribe({
             next: (token) => {
+                const subscriptionParams = { ...params }
+                delete subscriptionParams.token
                 const request: WebSocketSubscribeRequest = {
                     event: 'subscribe',
                     topic,
                     params: {
-                        ...params,
-                        token,
+                        ...subscriptionParams,
+                        ...(token ? { token } : {}),
                     },
                 }
                 this.sendMessage(request)
@@ -134,14 +138,14 @@ export class WebSocketService {
             return
         }
 
-        this.authService.getToken().subscribe({
+        const token$: Observable<string | null> =
+            this.configService.config()?.oauthEnabled === false ? of(null) : this.authService.getToken()
+        token$.subscribe({
             next: (token) => {
                 const request: WebSocketUnsubscribeRequest = {
                     event: 'unsubscribe',
                     subscription_id: subscriptionId,
-                    params: {
-                        token,
-                    },
+                    ...(token ? { params: { token } } : {}),
                 }
                 this.sendMessage(request)
             },

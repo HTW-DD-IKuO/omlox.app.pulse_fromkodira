@@ -49,7 +49,9 @@ export class OmloxRestService {
     }
 
     private withAuthentication<T>(operation: () => Observable<T>): Observable<T> {
-        return this.authService.getToken().pipe(
+        const token$: Observable<string | null> =
+            this.configService.config()?.oauthEnabled === false ? of(null) : this.authService.getToken()
+        return token$.pipe(
             tap((token) => {
                 // Set the bearer token for both services
                 this.providersService.setBearerToken(token)

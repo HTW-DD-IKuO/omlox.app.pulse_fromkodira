@@ -31,6 +31,7 @@ After first start you get greetet with the settings screen. Choose one of the de
 
 - **Hub Base URL:** The base URL of the omlox hub used for HTTP/REST requests (HTTP or HTTPS).
 - **WebSocket URL:** The full URL of the WebSocket endpoint of your omlox hub (WS or WSS).
+- **Authentication:** Select **No authentication** when OAuth is disabled on the hub; otherwise select **OAuth client credentials** and provide all three fields below. Existing profiles default to OAuth.
 - **Token Endpoint:** The full URL of an OAuth token endpoint used in a `client credentials flow` (only HTTPS).
 - **Client ID:** The client ID used to obtain an auth token through the OAuth `client credentials flow`.
 - **Client Secret:** The client secrete used to obtain an auth token through the OAuth `client credentials flow`.
@@ -73,10 +74,10 @@ The Android app uses the device's active network connection, including an Androi
 
 1. Install and connect to the HTW-approved VPN app on the phone.
 2. If the VPN uses per-app routing, allow `omloxPulse` to use the VPN.
-3. Configure the Hub Base URL, WebSocket URL, and token endpoint in an app profile with the addresses supplied by the Hub administrator. Do not use `localhost`; it refers to the phone itself.
+3. Configure the Hub Base URL and WebSocket URL in an app profile with the addresses supplied by the Hub administrator. If OAuth is enabled, also configure the token endpoint and client credentials. Do not use `localhost`; it refers to the phone itself.
 4. Ensure the phone trusts the TLS certificate used by the Hub, then use **Test Profile**.
 
-The VPN must provide access to all three configured endpoints. omloxPulse will keep retrying its WebSocket connection with a capped backoff if the Hub is initially unreachable, for example while the VPN is connecting.
+The VPN must provide access to the hub endpoints and, when OAuth is enabled, the token endpoint. omloxPulse will keep retrying its WebSocket connection with a capped backoff if the Hub is initially unreachable, for example while the VPN is connecting.
 
 To build the Android app locally, run `cd code && npm ci && npm run build && npx cap sync android && cd android && ./gradlew assembleDebug`. The app uses `@htw-dd-ikuo/omlox-client-typescript-angular` from GitHub Packages. npm requires a classic personal access token with `read:packages` permission even for public GitHub Packages; set it as `NODE_AUTH_TOKEN` before installing.
 

@@ -102,6 +102,7 @@ export class SettingsPage {
         addIcons({ save, refresh, flask, informationCircle, closeCircleOutline, createOutline, add, trash })
 
         this.configForm = this.createForm()
+        this.configForm.get('oauthEnabled')?.valueChanges.subscribe((enabled) => this.updateAuthValidators(enabled))
         this.initializeSelectedProfile()
 
         // Subscribe to form validity changes
@@ -122,12 +123,26 @@ export class SettingsPage {
         return this.formBuilder.group({
             hubBaseUrl: ['', [this.urlValidator]],
             websocketUrl: ['', [this.urlValidator]],
+            oauthEnabled: [true],
             clientId: ['', [Validators.minLength(3)]],
             clientSecret: ['', [Validators.minLength(8)]],
             tokenEndpoint: ['', [this.urlValidator]],
             providerName: ['', [Validators.minLength(3)]],
             trackableName: ['', [Validators.minLength(3)]],
         })
+    }
+
+    private updateAuthValidators(enabled: boolean): void {
+        const fields = [
+            { name: 'clientId', validators: [Validators.minLength(3)] },
+            { name: 'clientSecret', validators: [Validators.minLength(8)] },
+            { name: 'tokenEndpoint', validators: [this.urlValidator] },
+        ]
+        for (const field of fields) {
+            const control = this.configForm.get(field.name)
+            control?.setValidators(enabled ? [Validators.required, ...field.validators] : [])
+            control?.updateValueAndValidity({ emitEvent: false })
+        }
     }
 
     private initializeSelectedProfile(): void {
@@ -196,12 +211,15 @@ export class SettingsPage {
         this.configForm.patchValue({
             hubBaseUrl: profile.config.hubBaseUrl || '',
             websocketUrl: profile.config.websocketUrl || '',
+            oauthEnabled: profile.config.oauthEnabled !== false,
             clientId: profile.config.clientId || '',
             clientSecret: profile.config.clientSecret || '',
             tokenEndpoint: profile.config.tokenEndpoint || '',
             providerName: profile.config.providerName || 'omloxPulse provider',
             trackableName: profile.config.trackableName || 'omloxPulse trackable',
         })
+        this.updateAuthValidators(profile.config.oauthEnabled !== false)
+        this.configForm.updateValueAndValidity()
         this.formValid.set(this.configForm.valid)
         this.hasUnsavedChanges.set(false) // Reset unsaved changes flag
     }
@@ -300,6 +318,7 @@ export class SettingsPage {
             const config: OmloxConfig = {
                 hubBaseUrl: formValue.hubBaseUrl || '',
                 websocketUrl: formValue.websocketUrl || '',
+                oauthEnabled: formValue.oauthEnabled,
                 clientId: formValue.clientId || '',
                 clientSecret: formValue.clientSecret || '',
                 tokenEndpoint: formValue.tokenEndpoint || '',
@@ -339,6 +358,7 @@ export class SettingsPage {
         const hasChanges =
             formValue.hubBaseUrl !== (profileConfig.hubBaseUrl || '') ||
             formValue.websocketUrl !== (profileConfig.websocketUrl || '') ||
+            formValue.oauthEnabled !== (profileConfig.oauthEnabled !== false) ||
             formValue.clientId !== (profileConfig.clientId || '') ||
             formValue.clientSecret !== (profileConfig.clientSecret || '') ||
             formValue.tokenEndpoint !== (profileConfig.tokenEndpoint || '') ||
@@ -391,6 +411,7 @@ export class SettingsPage {
             const config: OmloxConfig = {
                 hubBaseUrl: formValue.hubBaseUrl || '',
                 websocketUrl: formValue.websocketUrl || '',
+                oauthEnabled: formValue.oauthEnabled,
                 clientId: formValue.clientId || '',
                 clientSecret: formValue.clientSecret || '',
                 tokenEndpoint: formValue.tokenEndpoint || '',
@@ -401,8 +422,10 @@ export class SettingsPage {
             }
 
             // Step 1: Test authentication with progress feedback
-            await this.showToast('Testing authentication...', 'tertiary')
-            await this.testAuthentication(config)
+            if (config.oauthEnabled !== false) {
+                await this.showToast('Testing authentication...', 'tertiary')
+                await this.testAuthentication(config)
+            }
 
             // Step 2: Test WebSocket connection with progress feedback
             await this.showToast('Testing WebSocket connection...', 'tertiary')

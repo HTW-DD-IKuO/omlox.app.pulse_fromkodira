@@ -1,7 +1,7 @@
 import { Injectable, signal } from '@angular/core'
 import { HttpClient, HttpHeaders } from '@angular/common/http'
-import { Observable, BehaviorSubject, throwError, timer } from 'rxjs'
-import { catchError, switchMap, tap, filter } from 'rxjs/operators'
+import { Observable, of, throwError, timer } from 'rxjs'
+import { catchError, finalize, map, shareReplay, tap } from 'rxjs/operators'
 
 export interface TokenResponse {
     access_token: string
@@ -25,8 +25,8 @@ export class AuthService {
 
     private currentToken = signal<string | null>(null)
     private tokenExpiry = signal<Date | null>(null)
-    private isRefreshing = false
-    private refreshSubject = new BehaviorSubject<string | null>(null)
+    private refreshInFlight: Observable<string> | null = null
+    private credentialsVersion = 0
 
     private credentials: ClientCredentials | null = null
 
@@ -67,6 +67,15 @@ export class AuthService {
 
     saveCredentials(credentials: ClientCredentials): void {
         try {
+            if (
+                this.credentials?.client_id !== credentials.client_id ||
+                this.credentials?.client_secret !== credentials.client_secret ||
+                this.credentials?.token_endpoint !== credentials.token_endpoint
+            ) {
+                this.credentialsVersion++
+                this.refreshInFlight = null
+                this.clearToken()
+            }
             localStorage.setItem(this.STORAGE_KEY, JSON.stringify(credentials))
             this.credentials = credentials
         } catch (error) {
@@ -77,6 +86,10 @@ export class AuthService {
 
     clearCredentials(): void {
         try {
+            if (this.credentials || this.currentToken() || this.refreshInFlight) {
+                this.credentialsVersion++
+                this.refreshInFlight = null
+            }
             localStorage.removeItem(this.STORAGE_KEY)
             localStorage.removeItem(this.TOKEN_STORAGE_KEY)
             this.credentials = null
@@ -88,26 +101,19 @@ export class AuthService {
     }
 
     getToken(): Observable<string> {
+        if (!this.isConfigured()) {
+            return throwError(() => new Error('Complete client credentials are required when OAuth is enabled'))
+        }
         const token = this.currentToken()
         const expiry = this.tokenExpiry()
 
         // If we have a valid token, return it
         if (token && expiry && new Date() < expiry) {
-            return new Observable((observer) => {
-                observer.next(token)
-                observer.complete()
-            })
+            return of(token)
         }
 
         // If we're already refreshing, wait for that to complete
-        if (this.isRefreshing) {
-            return this.refreshSubject
-                .asObservable()
-                .pipe(filter((token) => token !== null)) as Observable<string>
-        }
-
-        // Otherwise, get a new token
-        return this.refreshToken()
+        return this.refreshInFlight || this.refreshToken()
     }
 
     private refreshToken(): Observable<string> {
@@ -115,7 +121,7 @@ export class AuthService {
             return throwError(() => new Error('No client credentials configured'))
         }
 
-        this.isRefreshing = true
+        const version = this.credentialsVersion
 
         const body = new URLSearchParams()
         body.set('grant_type', 'client_credentials')
@@ -126,10 +132,13 @@ export class AuthService {
             'Content-Type': 'application/x-www-form-urlencoded',
         })
 
-        return this.http
+        const request = this.http
             .post<TokenResponse>(this.credentials.token_endpoint, body.toString(), { headers })
             .pipe(
                 tap((response) => {
+                    if (version !== this.credentialsVersion) {
+                        throw new Error('Authentication settings changed while requesting a token')
+                    }
                     const expiryTime = new Date(Date.now() + response.expires_in * 1000)
 
                     this.currentToken.set(response.access_token)
@@ -141,25 +150,20 @@ export class AuthService {
                         expiry: expiryTime.toISOString(),
                     }
                     localStorage.setItem(this.TOKEN_STORAGE_KEY, JSON.stringify(tokenInfo))
-
-                    this.refreshSubject.next(response.access_token)
                 }),
-                switchMap(
-                    (response) =>
-                        new Observable<string>((observer) => {
-                            observer.next(response.access_token)
-                            observer.complete()
-                        }),
-                ),
+                map((response) => response.access_token),
                 catchError((error) => {
                     console.error('Error refreshing token:', error)
-                    this.clearToken()
+                    if (version === this.credentialsVersion) this.clearToken()
                     return throwError(() => error)
                 }),
-                tap(() => {
-                    this.isRefreshing = false
+                finalize(() => {
+                    if (this.refreshInFlight === request) this.refreshInFlight = null
                 }),
+                shareReplay({ bufferSize: 1, refCount: false }),
             )
+        this.refreshInFlight = request
+        return request
     }
 
     private clearToken(): void {
@@ -180,9 +184,9 @@ export class AuthService {
 
     isConfigured(): boolean {
         return (
-            !!this.credentials?.client_id &&
-            !!this.credentials?.client_secret &&
-            !!this.credentials?.token_endpoint
+            !!this.credentials?.client_id?.trim() &&
+            !!this.credentials?.client_secret?.trim() &&
+            !!this.credentials?.token_endpoint?.trim()
         )
     }
 

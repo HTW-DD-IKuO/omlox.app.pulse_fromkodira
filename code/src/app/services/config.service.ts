@@ -22,6 +22,7 @@ export class ConfigService {
             const stored = localStorage.getItem(this.STORAGE_KEY)
             if (stored) {
                 const config = JSON.parse(stored) as OmloxConfig
+                this.updateCredentials(config)
                 this.config.set(config)
                 this.isConfigured.set(this.validateConfig(config))
             }
@@ -37,18 +38,24 @@ export class ConfigService {
             }
 
             localStorage.setItem(this.STORAGE_KEY, JSON.stringify(configToSave))
+            this.updateCredentials(config)
             this.config.set(configToSave)
             this.isConfigured.set(this.validateConfig(configToSave))
+        } catch (error) {
+            console.error('Error saving config to localStorage:', error)
+            throw new Error('Failed to save configuration')
+        }
+    }
 
-            // Save credentials to auth service
+    private updateCredentials(config: OmloxConfig): void {
+        if (config.oauthEnabled === false) {
+            this.authService.clearCredentials()
+        } else {
             this.authService.saveCredentials({
                 client_id: config.clientId,
                 client_secret: config.clientSecret,
                 token_endpoint: config.tokenEndpoint,
             })
-        } catch (error) {
-            console.error('Error saving config to localStorage:', error)
-            throw new Error('Failed to save configuration')
         }
     }
 
@@ -75,9 +82,8 @@ export class ConfigService {
         return !!(
             config.hubBaseUrl?.trim() &&
             config.websocketUrl?.trim() &&
-            config.clientId?.trim() &&
-            config.clientSecret?.trim() &&
-            config.tokenEndpoint?.trim() &&
+            (config.oauthEnabled === false ||
+                (config.clientId?.trim() && config.clientSecret?.trim() && config.tokenEndpoint?.trim())) &&
             config.providerId?.trim()
         )
     }

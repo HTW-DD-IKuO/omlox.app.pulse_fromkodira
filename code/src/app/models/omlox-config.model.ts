@@ -4,6 +4,7 @@ export interface OmloxConfig {
     clientId: string
     clientSecret: string
     tokenEndpoint: string
+    oauthEnabled?: boolean
     providerId?: string
     providerName?: string
     trackableId?: string

@@ -1,7 +1,7 @@
 import { bootstrapApplication } from '@angular/platform-browser'
 import { RouteReuseStrategy, provideRouter, withPreloading, PreloadAllModules } from '@angular/router'
 import { IonicRouteStrategy, provideIonicAngular } from '@ionic/angular/standalone'
-import { HttpBackend, provideHttpClient } from '@angular/common/http'
+import { HttpBackend, provideHttpClient, withInterceptors } from '@angular/common/http'
 import { provideOmloxClient } from '@htw-dd-ikuo/omlox-client-typescript-angular'
 
 import { routes } from './app/app.routes'
@@ -14,7 +14,16 @@ bootstrapApplication(AppComponent, {
         { provide: RouteReuseStrategy, useClass: IonicRouteStrategy },
         provideIonicAngular(),
         provideRouter(routes, withPreloading(PreloadAllModules)),
-        provideHttpClient(),
+        provideHttpClient(
+            withInterceptors([
+                (request, next) =>
+                    next(
+                        request.headers.get('Authorization') === ''
+                            ? request.clone({ headers: request.headers.delete('Authorization') })
+                            : request,
+                    ),
+            ]),
+        ),
         provideOmloxClient({
             baseUrl: 'https://placeholder.example.com', // Placeholder URL, will be updated from config
         }),

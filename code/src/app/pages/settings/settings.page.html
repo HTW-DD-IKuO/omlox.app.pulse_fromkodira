@@ -76,6 +76,15 @@
                 <ion-text color="danger" class="error-text"> {{ getFieldError('websocketUrl') }} </ion-text>
                 }
 
+                <ion-item>
+                    <ion-label>Authentication</ion-label>
+                    <ion-select formControlName="oauthEnabled" aria-label="Authentication">
+                        <ion-select-option [value]="true">OAuth client credentials</ion-select-option>
+                        <ion-select-option [value]="false">No authentication</ion-select-option>
+                    </ion-select>
+                </ion-item>
+
+                @if (configForm.get('oauthEnabled')?.value) {
                 <!-- Token Endpoint -->
                 <ion-item>
                     <ion-label position="stacked">Token Endpoint *</ion-label>
@@ -117,6 +126,7 @@
                 </ion-item>
                 @if (getFieldError('clientSecret')) {
                 <ion-text color="danger" class="error-text"> {{ getFieldError('clientSecret') }} </ion-text>
+                }
                 }
             </ion-card-content>
         </ion-card>

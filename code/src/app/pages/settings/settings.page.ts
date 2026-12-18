@@ -77,11 +77,6 @@ export class SettingsPage {
     readonly selectedProfileId = signal<string | null>(null)
     readonly hasUnsavedChanges = signal(false)
 
-    readonly providerId = computed(() => {
-        const profile = this.getCurrentProfile()
-        return profile?.config.providerId || ''
-    })
-
     readonly trackableId = computed(() => {
         const profile = this.getCurrentProfile()
         return profile?.config.trackableId || ''
@@ -128,6 +123,7 @@ export class SettingsPage {
             clientSecret: ['', [Validators.minLength(8)]],
             tokenEndpoint: ['', [this.urlValidator]],
             providerName: ['', [Validators.minLength(3)]],
+            providerId: ['', [Validators.required, Validators.pattern(/\S/)]],
             trackableName: ['', [Validators.minLength(3)]],
         })
     }
@@ -174,7 +170,10 @@ export class SettingsPage {
         if (this.hasUnsavedChanges()) {
             const shouldSave = await this.confirmSaveBeforeSwitch()
             if (shouldSave === 'save') {
-                await this.saveProfile()
+                if (!(await this.saveProfile())) {
+                    event.target.value = this.selectedProfileId()
+                    return
+                }
             } else if (shouldSave === 'cancel') {
                 // Revert the select to current profile
                 const currentProfile = this.getCurrentProfile()
@@ -216,6 +215,7 @@ export class SettingsPage {
             clientSecret: profile.config.clientSecret || '',
             tokenEndpoint: profile.config.tokenEndpoint || '',
             providerName: profile.config.providerName || 'omloxPulse provider',
+            providerId: profile.config.providerId || '',
             trackableName: profile.config.trackableName || 'omloxPulse trackable',
         })
         this.updateAuthValidators(profile.config.oauthEnabled !== false)
@@ -302,11 +302,23 @@ export class SettingsPage {
         await alert.present()
     }
 
-    async saveProfile(): Promise<void> {
+    async saveProfile(): Promise<boolean> {
         const profileId = this.selectedProfileId()
         if (!profileId) {
             await this.showErrorAlert('No Profile Selected', 'Please select a profile to save')
-            return
+            return false
+        }
+        if (this.configForm.get('providerId')?.invalid) {
+            this.configForm.get('providerId')?.markAsTouched()
+            await this.showErrorAlert('Invalid Provider ID', 'Please enter a location provider ID')
+            return false
+        }
+        if (
+            this.locationTrackingService.isTracking() &&
+            this.configForm.value.providerId.trim() !== this.getCurrentProfile()?.config.providerId
+        ) {
+            await this.showErrorAlert('Tracking Active', 'Stop tracking before changing the location provider ID')
+            return false
         }
 
         this.isSaving.set(true)
@@ -324,7 +336,7 @@ export class SettingsPage {
                 tokenEndpoint: formValue.tokenEndpoint || '',
                 providerName: formValue.providerName || 'omloxPulse provider',
                 trackableName: formValue.trackableName || 'omloxPulse trackable',
-                providerId: currentProfile?.config.providerId || this.generateProviderId(),
+                providerId: formValue.providerId.trim(),
                 trackableId: currentProfile?.config.trackableId || this.generateTrackableId(),
             }
 
@@ -338,8 +350,10 @@ export class SettingsPage {
             this.hasUnsavedChanges.set(false)
 
             await this.showSuccessToast('Profile saved successfully')
+            return true
         } catch (error) {
             await this.showErrorAlert('Failed to save profile', error)
+            return false
         } finally {
             this.isSaving.set(false)
         }
@@ -363,6 +377,7 @@ export class SettingsPage {
             formValue.clientSecret !== (profileConfig.clientSecret || '') ||
             formValue.tokenEndpoint !== (profileConfig.tokenEndpoint || '') ||
             formValue.providerName !== (profileConfig.providerName || 'omloxPulse provider') ||
+            formValue.providerId !== (profileConfig.providerId || '') ||
             formValue.trackableName !== (profileConfig.trackableName || 'omloxPulse trackable')
 
         this.hasUnsavedChanges.set(hasChanges)
@@ -417,7 +432,7 @@ export class SettingsPage {
                 tokenEndpoint: formValue.tokenEndpoint || '',
                 providerName: formValue.providerName || '',
                 trackableName: formValue.trackableName || '',
-                providerId: currentProfile?.config.providerId || this.generateProviderId(),
+                providerId: formValue.providerId?.trim() || '',
                 trackableId: currentProfile?.config.trackableId || this.generateTrackableId(),
             }
 
@@ -630,6 +645,7 @@ export class SettingsPage {
             clientSecret: 'Client Secret',
             tokenEndpoint: 'Token Endpoint',
             providerName: 'Provider Name',
+            providerId: 'Location Provider ID',
             trackableName: 'Trackable Name',
         }
         return displayNames[fieldName] || fieldName
@@ -734,14 +750,6 @@ export class SettingsPage {
             buttons: ['OK'],
         })
         await alert.present()
-    }
-
-    private generateProviderId(): string {
-        const randomDigits = () =>
-            Math.floor(Math.random() * 1000)
-                .toString()
-                .padStart(3, '0')
-        return `${randomDigits()}-${randomDigits()}`
     }
 
     private generateTrackableId(): string {

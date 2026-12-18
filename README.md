@@ -39,7 +39,7 @@ After first start you get greetet with the settings screen. Choose one of the de
 ### Location Provider
 
 - **Provider Name:** A freely settable name used for the location provider when it gets created automatically.
-- **Location Provider ID:** Read-Only ID used for the location provider when it gets created automatically.
+- **Location Provider ID:** The ID of an existing provider, or the generated ID for a new provider. Stop tracking before changing it.
 
 ### Trackable
 
@@ -78,6 +78,10 @@ The Android app uses the device's active network connection, including an Androi
 4. Ensure the phone trusts the TLS certificate used by the Hub, then use **Test Profile**.
 
 The VPN must provide access to the hub endpoints and, when OAuth is enabled, the token endpoint. omloxPulse will keep retrying its WebSocket connection with a capped backoff if the Hub is initially unreachable, for example while the VPN is connecting.
+
+The **HTW Dresden** profile contains the supplied HTTP and WebSocket addresses and provider ID. Select it in Settings, choose the authentication mode required by the Hub and save it; existing profiles are not overwritten. If the Hub requires OAuth, enter its token endpoint and client credentials. Starting tracking may update the existing provider's name to the name in the profile.
+
+The supplied HTW endpoints use unencrypted HTTP and WS. Android permits cleartext traffic and mixed content in the app WebView to support these and other configured HTTP/WS endpoints. Data, including positions and any credentials sent to such endpoints, can be observed or modified on the network; use HTTPS/WSS and a trusted VPN whenever available. This exception is Android-only: an HTTPS browser page still cannot connect to an insecure WebSocket, and iOS requires secure endpoints.
 
 To build the Android app locally, run `cd code && npm ci && npm run build && npx cap sync android && cd android && ./gradlew assembleDebug`. The app uses `@htw-dd-ikuo/omlox-client-typescript-angular` from GitHub Packages. npm requires a classic personal access token with `read:packages` permission even for public GitHub Packages; set it as `NODE_AUTH_TOKEN` before installing.
 

@@ -37,7 +37,11 @@ describe('optional hub authentication', () => {
                 { provide: AuthService, useValue: auth },
                 {
                     provide: ConfigService,
-                    useValue: { config: activeConfig, isConfigured: signal(false) },
+                    useValue: {
+                        config: activeConfig,
+                        isConfigured: signal(false),
+                        getWebSocketUrl: () => activeConfig()?.websocketUrl,
+                    },
                 },
                 { provide: OmloxProvidersService, useValue: providers },
                 { provide: OmloxTrackablesService, useValue: trackables },
@@ -91,5 +95,22 @@ describe('optional hub authentication', () => {
         result.error(new Error('invalid credentials'))
         expect(socket.send).not.toHaveBeenCalled()
         expect(errors[0]).toContain('invalid credentials')
+    })
+
+    it('replaces a connecting socket when the profile URL changes', () => {
+        const socket = jasmine.createSpyObj<WebSocket>('WebSocket', ['send', 'close'], {
+            readyState: WebSocket.CONNECTING,
+        })
+        const constructor = spyOn(window, 'WebSocket').and.returnValue(socket)
+        Object.assign(constructor, { CONNECTING: 0, OPEN: 1 })
+        TestBed.inject(ConfigService).isConfigured.set(true)
+        TestBed.inject(WebSocketService)
+        TestBed.tick()
+
+        activeConfig.set({ ...config, websocketUrl: 'wss://other.example/ws' })
+        TestBed.tick()
+
+        expect(socket.close).toHaveBeenCalled()
+        expect(constructor).toHaveBeenCalledWith('wss://other.example/ws')
     })
 })

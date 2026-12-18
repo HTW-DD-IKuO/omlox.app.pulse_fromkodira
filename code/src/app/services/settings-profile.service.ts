@@ -58,6 +58,7 @@ export class SettingsProfileService {
         const existingProfiles = this.profiles()
         const localWebDevExists = existingProfiles.some((p) => p.id === 'local-web-dev')
         const corivaDemoExists = existingProfiles.some((p) => p.id === 'coriva-demo')
+        const htwExists = existingProfiles.some((p) => p.id === 'htw-dresden')
 
         const profilesToAdd: SettingsProfile[] = []
 
@@ -94,6 +95,26 @@ export class SettingsProfileService {
                     providerName: 'omloxPulse provider',
                     trackableName: 'omloxPulse trackable',
                     providerId: this.generateProviderId(),
+                    trackableId: this.generateTrackableId(),
+                },
+                createdAt: new Date(),
+                updatedAt: new Date(),
+            })
+        }
+
+        if (!htwExists) {
+            profilesToAdd.push({
+                id: 'htw-dresden',
+                name: 'HTW Dresden',
+                config: {
+                    hubBaseUrl: 'http://141.56.115.140:8080/corivahub/v2',
+                    websocketUrl: 'ws://141.56.115.140:8080/corivahub/v2/ws/socket',
+                    clientId: '',
+                    clientSecret: '',
+                    tokenEndpoint: '',
+                    providerName: 'omloxPulse HTW Test provider',
+                    providerId: 'ba6d5ece-f145-40ab-b0c9-ebb1f4bfc4a3',
+                    trackableName: 'omloxPulse HTW test trackable',
                     trackableId: this.generateTrackableId(),
                 },
                 createdAt: new Date(),
@@ -187,7 +208,7 @@ export class SettingsProfileService {
             ...existingProfile,
             config: {
                 ...config,
-                providerId: existingProfile.config.providerId || this.generateProviderId(),
+                providerId: config.providerId?.trim() || existingProfile.config.providerId || this.generateProviderId(),
                 trackableId: existingProfile.config.trackableId || this.generateTrackableId(),
             },
             updatedAt: new Date(),

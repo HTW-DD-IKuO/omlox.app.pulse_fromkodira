@@ -17,6 +17,7 @@ import { AuthService } from './auth.service'
 })
 export class WebSocketService {
     private ws: WebSocket | null = null
+    private socketUrl: string | null = null
     private reconnectTimer: any
     private reconnectAttempts = 0
     private readonly RECONNECT_INTERVAL = 5000
@@ -62,6 +63,9 @@ export class WebSocketService {
         // Auto-connect when config is available
         effect(() => {
             if (this.configService.isConfigured()) {
+                if (this.ws && this.socketUrl !== this.configService.getWebSocketUrl()) {
+                    this.disconnect()
+                }
                 this.connect()
             } else {
                 this.disconnect()
@@ -80,10 +84,12 @@ export class WebSocketService {
             return // Already connecting or connected
         }
 
+        this.clearReconnectTimer()
         this.updateConnectionState('connecting')
 
         try {
             this.ws = new WebSocket(wsUrl)
+            this.socketUrl = wsUrl
             this.setupWebSocketHandlers(this.ws)
         } catch (error) {
             this.updateConnectionState('error', `Failed to create WebSocket: ${error}`)
@@ -96,6 +102,7 @@ export class WebSocketService {
             this.ws.close()
             this.ws = null
         }
+        this.socketUrl = null
         this.updateConnectionState('disconnected')
         this.clearSubscriptions()
     }
@@ -166,6 +173,7 @@ export class WebSocketService {
         socket.onclose = () => {
             if (this.ws !== socket) return
             this.ws = null
+            this.socketUrl = null
             this.handleDisconnection()
         }
 

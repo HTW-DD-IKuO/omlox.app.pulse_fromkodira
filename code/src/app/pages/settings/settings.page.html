@@ -43,6 +43,10 @@
                         Pulse uses the active Android VPN but does not connect to it. Make sure the configured hub
                         addresses are reachable through the VPN.
                     </p>
+                    <p>
+                        HTTP and WS connections are unencrypted. Positions and credentials sent over them can be
+                        intercepted or changed. Use HTTPS/WSS and a trusted VPN whenever available.
+                    </p>
                 </ion-text>
                 }
 
@@ -151,11 +155,15 @@
                 <ion-text color="danger" class="error-text"> {{ getFieldError('providerName') }} </ion-text>
                 }
 
-                <!-- Location Provider ID (read-only) -->
+                <!-- Location Provider ID -->
                 <ion-item>
-                    <ion-label position="stacked">Location Provider ID</ion-label>
-                    <ion-input [value]="providerId()" readonly="true" type="text" disabled="true"></ion-input>
+                    <ion-label position="stacked">Location Provider ID *</ion-label>
+                    <ion-input formControlName="providerId" type="text"
+                        [class.ion-invalid]="getFieldError('providerId')"></ion-input>
                 </ion-item>
+                @if (getFieldError('providerId')) {
+                <ion-text color="danger" class="error-text">{{ getFieldError('providerId') }}</ion-text>
+                }
             </ion-card-content>
         </ion-card>
 

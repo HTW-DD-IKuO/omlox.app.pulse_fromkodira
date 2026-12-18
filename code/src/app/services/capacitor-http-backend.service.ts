@@ -8,8 +8,8 @@ import {
     HttpErrorResponse,
 } from '@angular/common/http'
 import { Observable, from, throwError } from 'rxjs'
-import { map, switchMap } from 'rxjs/operators'
-import { CapacitorHttp } from '@capacitor/core'
+import { catchError, switchMap } from 'rxjs/operators'
+import { CapacitorHttp, HttpOptions, HttpResponse as CapacitorHttpResponse } from '@capacitor/core'
 
 @Injectable()
 export class CapacitorHttpBackend implements HttpBackend {
@@ -21,7 +21,7 @@ export class CapacitorHttpBackend implements HttpBackend {
         })
 
         // Execute via Capacitor Native HTTP directly
-        const nativeRequest = CapacitorHttp.request({
+        const nativeRequest = this.nativeRequest({
             method: req.method,
             url: req.urlWithParams,
             headers: headers,
@@ -29,6 +29,19 @@ export class CapacitorHttpBackend implements HttpBackend {
         })
 
         return from(nativeRequest).pipe(
+            catchError((error: unknown) =>
+                throwError(
+                    () =>
+                        new HttpErrorResponse({
+                            status: 0,
+                            statusText: 'Network Error',
+                            url: req.urlWithParams,
+                            error: new Error(
+                                `Network request failed: ${error instanceof Error ? error.message : String(error)}`,
+                            ),
+                        }),
+                ),
+            ),
             switchMap((res) => {
                 // Check if the status code indicates an error
                 if (res.status >= 400) {
@@ -57,6 +70,10 @@ export class CapacitorHttpBackend implements HttpBackend {
                 ]
             }),
         )
+    }
+
+    protected nativeRequest(options: HttpOptions): Promise<CapacitorHttpResponse> {
+        return CapacitorHttp.request(options)
     }
 
     private getStatusText(status: number): string {

@@ -31,4 +31,16 @@ describe('SettingsProfileService', () => {
         expect(reloaded.getProfileById(htw.id)?.config.providerId).toBe('existing-provider')
         expect(reloaded.getProfileById(htw.id)?.config.trackableId).toBe(trackableId)
     })
+
+    it('persists an edited trackable ID and retains it when no replacement is supplied', () => {
+        const service = new SettingsProfileService()
+        const profile = service.currentProfile()!
+        service.updateProfile(profile.id, { ...profile.config, trackableId: '  existing-trackable  ' })
+
+        const reloaded = new SettingsProfileService()
+        const updated = reloaded.getProfileById(profile.id)!
+        expect(updated.config.trackableId).toBe('existing-trackable')
+        reloaded.updateProfile(profile.id, { ...updated.config, trackableId: '' })
+        expect(reloaded.currentProfile()?.config.trackableId).toBe('existing-trackable')
+    })
 })

@@ -1,4 +1,4 @@
-import { Component, signal, computed } from '@angular/core'
+import { Component, signal } from '@angular/core'
 import { FormBuilder, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms'
 import { Router } from '@angular/router'
 import { firstValueFrom } from 'rxjs'
@@ -77,11 +77,6 @@ export class SettingsPage {
     readonly selectedProfileId = signal<string | null>(null)
     readonly hasUnsavedChanges = signal(false)
 
-    readonly trackableId = computed(() => {
-        const profile = this.getCurrentProfile()
-        return profile?.config.trackableId || ''
-    })
-
     constructor(
         private configService: ConfigService,
         private formBuilder: FormBuilder,
@@ -125,6 +120,7 @@ export class SettingsPage {
             providerName: ['', [Validators.minLength(3)]],
             providerId: ['', [Validators.required, Validators.pattern(/\S/)]],
             trackableName: ['', [Validators.minLength(3)]],
+            trackableId: ['', [Validators.required, Validators.pattern(/\S/)]],
         })
     }
 
@@ -217,6 +213,7 @@ export class SettingsPage {
             providerName: profile.config.providerName || 'omloxPulse provider',
             providerId: profile.config.providerId || '',
             trackableName: profile.config.trackableName || 'omloxPulse trackable',
+            trackableId: profile.config.trackableId || '',
         })
         this.updateAuthValidators(profile.config.oauthEnabled !== false)
         this.configForm.updateValueAndValidity()
@@ -313,6 +310,11 @@ export class SettingsPage {
             await this.showErrorAlert('Invalid Provider ID', 'Please enter a location provider ID')
             return false
         }
+        if (this.configForm.get('trackableId')?.invalid) {
+            this.configForm.get('trackableId')?.markAsTouched()
+            await this.showErrorAlert('Invalid Trackable ID', 'Please enter a trackable ID')
+            return false
+        }
         if (
             this.locationTrackingService.isTracking() &&
             this.configForm.value.providerId.trim() !== this.getCurrentProfile()?.config.providerId
@@ -320,13 +322,18 @@ export class SettingsPage {
             await this.showErrorAlert('Tracking Active', 'Stop tracking before changing the location provider ID')
             return false
         }
+        if (
+            this.locationTrackingService.isTracking() &&
+            this.configForm.value.trackableId.trim() !== this.getCurrentProfile()?.config.trackableId
+        ) {
+            await this.showErrorAlert('Tracking Active', 'Stop tracking before changing the trackable ID')
+            return false
+        }
 
         this.isSaving.set(true)
 
         try {
             const formValue = this.configForm.value
-            const currentProfile = this.getCurrentProfile()
-
             const config: OmloxConfig = {
                 hubBaseUrl: formValue.hubBaseUrl || '',
                 websocketUrl: formValue.websocketUrl || '',
@@ -337,7 +344,7 @@ export class SettingsPage {
                 providerName: formValue.providerName || 'omloxPulse provider',
                 trackableName: formValue.trackableName || 'omloxPulse trackable',
                 providerId: formValue.providerId.trim(),
-                trackableId: currentProfile?.config.trackableId || this.generateTrackableId(),
+                trackableId: formValue.trackableId.trim(),
             }
 
             // Update the profile
@@ -345,6 +352,8 @@ export class SettingsPage {
 
             // Update the config service
             this.configService.saveConfig(config)
+
+            this.configForm.patchValue({ trackableId: config.trackableId })
 
             // Reset unsaved changes flag
             this.hasUnsavedChanges.set(false)
@@ -378,7 +387,8 @@ export class SettingsPage {
             formValue.tokenEndpoint !== (profileConfig.tokenEndpoint || '') ||
             formValue.providerName !== (profileConfig.providerName || 'omloxPulse provider') ||
             formValue.providerId !== (profileConfig.providerId || '') ||
-            formValue.trackableName !== (profileConfig.trackableName || 'omloxPulse trackable')
+            formValue.trackableName !== (profileConfig.trackableName || 'omloxPulse trackable') ||
+            formValue.trackableId !== (profileConfig.trackableId || '')
 
         this.hasUnsavedChanges.set(hasChanges)
     }
@@ -421,8 +431,6 @@ export class SettingsPage {
 
         try {
             const formValue = this.configForm.value
-            const currentProfile = this.getCurrentProfile()
-
             const config: OmloxConfig = {
                 hubBaseUrl: formValue.hubBaseUrl || '',
                 websocketUrl: formValue.websocketUrl || '',
@@ -433,7 +441,7 @@ export class SettingsPage {
                 providerName: formValue.providerName || '',
                 trackableName: formValue.trackableName || '',
                 providerId: formValue.providerId?.trim() || '',
-                trackableId: currentProfile?.config.trackableId || this.generateTrackableId(),
+                trackableId: formValue.trackableId?.trim() || '',
             }
 
             // Step 1: Test authentication with progress feedback
@@ -647,6 +655,7 @@ export class SettingsPage {
             providerName: 'Provider Name',
             providerId: 'Location Provider ID',
             trackableName: 'Trackable Name',
+            trackableId: 'Trackable ID',
         }
         return displayNames[fieldName] || fieldName
     }
@@ -750,9 +759,5 @@ export class SettingsPage {
             buttons: ['OK'],
         })
         await alert.present()
-    }
-
-    private generateTrackableId(): string {
-        return crypto.randomUUID()
     }
 }

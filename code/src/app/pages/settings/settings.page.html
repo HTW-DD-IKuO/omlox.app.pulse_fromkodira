@@ -185,16 +185,15 @@
                 </ion-item>
                 @if (getFieldError('trackableName')) {
                 <ion-text color="danger" class="error-text"> {{ getFieldError('trackableName') }} </ion-text>
-                } @if (trackableId()) {
-                <!-- Trackable ID (read-only, shown only when exists) -->
+                }
+                <!-- Trackable ID -->
                 <ion-item>
-                    <ion-label position="stacked">Trackable ID</ion-label>
-                    <ion-input
-                        [value]="trackableId()"
-                        readonly="true"
-                        type="text"
-                        disabled="true"></ion-input>
+                    <ion-label position="stacked">Trackable ID *</ion-label>
+                    <ion-input formControlName="trackableId" type="text"
+                        [class.ion-invalid]="getFieldError('trackableId')"></ion-input>
                 </ion-item>
+                @if (getFieldError('trackableId')) {
+                <ion-text color="danger" class="error-text">{{ getFieldError('trackableId') }}</ion-text>
                 }
             </ion-card-content>
         </ion-card>

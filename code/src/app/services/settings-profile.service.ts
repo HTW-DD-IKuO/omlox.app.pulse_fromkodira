@@ -209,7 +209,7 @@ export class SettingsProfileService {
             config: {
                 ...config,
                 providerId: config.providerId?.trim() || existingProfile.config.providerId || this.generateProviderId(),
-                trackableId: existingProfile.config.trackableId || this.generateTrackableId(),
+                trackableId: config.trackableId?.trim() || existingProfile.config.trackableId || this.generateTrackableId(),
             },
             updatedAt: new Date(),
         }

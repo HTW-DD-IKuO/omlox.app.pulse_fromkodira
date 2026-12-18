@@ -44,7 +44,7 @@ After first start you get greetet with the settings screen. Choose one of the de
 ### Trackable
 
 - **Trackable Name:** A freely settable name used for the trackable when it gets created automatically.
-- **Trackable ID:** Read-Only ID used for the trackable when it gets created automatically.
+- **Trackable ID:** The ID of an existing trackable, or the generated ID for a new one. Stop tracking before changing it. Starting tracking may update the existing trackable's name and add the configured provider.
 
 ## Development
 
